@@ -1,0 +1,450 @@
+// Baiana Celular Atacado Digital — modelo de dados
+// Valores monetários em Decimal(12,2). Preço de custo é restrito à administração.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  MASTER
+  MANAGER
+  SELLER
+}
+
+enum CustomerStatus {
+  PENDING_VERIFICATION
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  BLOCKED
+  INACTIVE
+}
+
+enum Department {
+  ACESSORIOS
+  PECAS
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  HIDDEN
+}
+
+enum ProductSource {
+  MANUAL
+  MERCADOPHONE
+}
+
+enum OrderStatus {
+  RECEIVED
+  CHECKING
+  AWAITING_PAYMENT
+  PAID
+  SEPARATING
+  READY_FOR_PICKUP
+  PICKED_UP
+  COMPLETED
+  CANCELLED
+}
+
+enum PickupMethod {
+  STORE_PICKUP
+  COURIER_PICKUP
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum TokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model StaffUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         StaffRole
+  /// Permissões extras concedidas além do papel
+  grants       String[]  @default([])
+  /// Permissões do papel retiradas deste usuário
+  revokes      String[]  @default([])
+  active       Boolean   @default(true)
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions          Session[]
+  tokens            AuthToken[]
+  customersAssigned Customer[]  @relation("CustomerSeller")
+  customerDecisions CustomerStatusEvent[]
+  orderEvents       OrderEvent[]
+  stockMovements    StockMovement[]
+}
+
+model Customer {
+  id                String         @id @default(cuid())
+  responsibleName   String
+  storeName         String
+  email             String         @unique
+  whatsapp          String
+  document          String?        @unique
+  cep               String
+  street            String
+  number            String
+  complement        String?
+  district          String
+  city              String
+  state             String
+  passwordHash      String
+  status            CustomerStatus @default(PENDING_VERIFICATION)
+  statusReason      String?
+  emailVerifiedAt   DateTime?
+  acceptedTermsAt   DateTime
+  marketingConsent  Boolean        @default(false)
+  sellerId          String?
+  seller            StaffUser?     @relation("CustomerSeller", fields: [sellerId], references: [id])
+  internalNotes     String?
+  failedLogins      Int            @default(0)
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  sessions     Session[]
+  tokens       AuthToken[]
+  statusEvents CustomerStatusEvent[]
+  cartItems    CartItem[]
+  orders       Order[]
+  favorites    Favorite[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model CustomerStatusEvent {
+  id         String          @id @default(cuid())
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id])
+  fromStatus CustomerStatus?
+  toStatus   CustomerStatus
+  reason     String?
+  staffId    String?
+  staff      StaffUser?      @relation(fields: [staffId], references: [id])
+  createdAt  DateTime        @default(now())
+
+  @@index([customerId])
+}
+
+model Session {
+  id         String     @id @default(cuid())
+  /// sha256 do token enviado no cookie; o token em si nunca é salvo
+  tokenHash  String     @unique
+  customerId String?
+  customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      StaffUser? @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// Para equipe com 2FA: sessão só fica completa após o código
+  pending2fa Boolean    @default(false)
+  ip         String?
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([customerId])
+  @@index([staffId])
+}
+
+model AuthToken {
+  id         String       @id @default(cuid())
+  purpose    TokenPurpose
+  tokenHash  String       @unique
+  customerId String?
+  customer   Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      StaffUser?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime     @default(now())
+}
+
+model Category {
+  id         String     @id @default(cuid())
+  name       String
+  slug       String     @unique
+  department Department
+  parentId   String?
+  parent     Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children   Category[] @relation("CategoryTree")
+  sortOrder  Int        @default(0)
+  hidden     Boolean    @default(false)
+  imageUrl   String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  products   Product[]
+
+  @@index([department, sortOrder])
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique
+  description   String?
+  brand         String?
+  department    Department
+  categoryId    String?
+  category      Category?     @relation(fields: [categoryId], references: [id])
+  /// Modelos compatíveis, ex.: ["iPhone 15", "iPhone 15 Pro"]
+  compatibility String[]      @default([])
+  specs         String?
+  warranty      String?
+  status        ProductStatus @default(DRAFT)
+  featured      Boolean       @default(false)
+  isNew         Boolean       @default(false)
+  /// Visível (sem preço) na página inicial para visitantes
+  showcase      Boolean       @default(false)
+  source        ProductSource @default(MANUAL)
+  externalId    String?       @unique
+  /// Texto de busca normalizado (sem acento, minúsculo)
+  searchText    String        @default("")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  variants  Variant[]
+  images    ProductImage[]
+  favorites Favorite[]
+
+  @@index([department, status])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  isMain    Boolean @default(false)
+}
+
+model Variant {
+  id             String    @id @default(cuid())
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku            String    @unique
+  barcode        String?
+  model          String?
+  color          String?
+  /// Restrito à administração. Nunca enviar ao lojista.
+  costPrice      Decimal?  @db.Decimal(12, 2)
+  wholesalePrice Decimal   @db.Decimal(12, 2)
+  promoPrice     Decimal?  @db.Decimal(12, 2)
+  promoUntil     DateTime?
+  minQty         Int       @default(1)
+  stock          Int       @default(0)
+  minStock       Int       @default(0)
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  priceTiers     PriceTier[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
+
+  @@index([productId])
+}
+
+model PriceTier {
+  id        String  @id @default(cuid())
+  variantId String
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  minQty    Int
+  price     Decimal @db.Decimal(12, 2)
+
+  @@unique([variantId, minQty])
+}
+
+model CartItem {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([customerId, variantId])
+}
+
+model Favorite {
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([customerId, productId])
+}
+
+model OrderCounter {
+  department Department @id
+  value      Int        @default(0)
+}
+
+model Order {
+  id           String       @id @default(cuid())
+  number       String       @unique
+  department   Department
+  customerId   String
+  customer     Customer     @relation(fields: [customerId], references: [id])
+  status       OrderStatus  @default(RECEIVED)
+  pickupMethod PickupMethod @default(STORE_PICKUP)
+  /// Nome de quem vai buscar (taxista, motoboy, funcionário)
+  pickupPerson String?
+  notes        String?
+  total        Decimal      @db.Decimal(12, 2)
+  cancelReason String?
+  paidAt       DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   String
+  variant     Variant @relation(fields: [variantId], references: [id])
+  productName String
+  sku         String
+  model       String?
+  color       String?
+  unitPrice   Decimal @db.Decimal(12, 2)
+  quantity    Int
+  subtotal    Decimal @db.Decimal(12, 2)
+}
+
+model OrderEvent {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?
+  staffId    String?
+  staff      StaffUser?   @relation(fields: [staffId], references: [id])
+  byCustomer Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+model StockMovement {
+  id        String     @id @default(cuid())
+  variantId String
+  variant   Variant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    String
+  orderId   String?
+  staffId   String?
+  staff     StaffUser? @relation(fields: [staffId], references: [id])
+  createdAt DateTime   @default(now())
+
+  @@index([variantId])
+}
+
+model Banner {
+  id             String    @id @default(cuid())
+  title          String?
+  subtitle       String?
+  mediaType      MediaType
+  mediaUrl       String
+  /// Versão vertical opcional para celular
+  mobileMediaUrl String?
+  ctaLabel       String?
+  ctaUrl         String?
+  active         Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model MediaFile {
+  id           String   @id @default(cuid())
+  path         String   @unique
+  originalName String?
+  mime         String
+  size         Int
+  sha256       String
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([sha256])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+/// Registro de auditoria encadeado por hash. Um gatilho no banco impede UPDATE e DELETE.
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  actorType String
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String?
+  entityId  String?
+  before    Json?
+  after     Json?
+  reason    String?
+  ip        String?
+  prevHash  String?
+  hash      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
