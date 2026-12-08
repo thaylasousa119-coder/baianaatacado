@@ -12,6 +12,7 @@ type CreateInput = {
   customerId: string;
   department: Department;
   pickupMethod: PickupMethod;
+  shippingAddress?: string | null;
   pickupPerson?: string | null;
   notes?: string | null;
 };
@@ -76,7 +77,8 @@ export async function createOrderFromCart(input: CreateInput) {
           department: input.department,
           customerId: input.customerId,
           pickupMethod: input.pickupMethod,
-          pickupPerson: input.pickupPerson?.trim() || null,
+          pickupPerson: input.pickupMethod === "COURIER_PICKUP" ? input.pickupPerson?.trim() || null : null,
+          shippingAddress: input.pickupMethod === "SHIPPING" ? input.shippingAddress?.trim() || null : null,
           notes: input.notes?.trim() || null,
           total,
           items: { create: lines },
@@ -170,7 +172,9 @@ export async function whatsappOrderLink(orderId: string) {
     ...lines,
     ``,
     `*Total:* ${brl(o.total)}`,
-    `*Retirada:* ${PICKUP_LABEL[o.pickupMethod]}${o.pickupPerson ? ` — quem busca: ${o.pickupPerson}` : ""}`,
+    o.pickupMethod === "SHIPPING"
+      ? `*Entrega:* envio para ${o.shippingAddress ?? "o endereço do cadastro"} (frete a combinar)`
+      : `*Retirada:* ${PICKUP_LABEL[o.pickupMethod]}${o.pickupPerson ? ` — quem busca: ${o.pickupPerson}` : ""}`,
     o.notes ? `*Observações:* ${o.notes}` : null,
     ``,
     `Aguardo a confirmação do pedido e do pagamento.`,

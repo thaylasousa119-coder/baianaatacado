@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { WhatsAppRedirect } from "@/components/WhatsAppRedirect";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DEPT_LABEL, ORDER_STATUS_LABEL, PICKUP_LABEL } from "@/lib/labels";
+import { DEPT_LABEL, ORDER_STATUS_LABEL, deliveryLine } from "@/lib/labels";
 import { brl } from "@/lib/money";
 import { customerCancelAction, repeatOrderAction } from "@/lib/order-actions";
 import { whatsappOrderLink } from "@/lib/orders";
@@ -55,7 +55,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
               </tbody>
             </table>
           </div>
-          <p className="small" style={{ marginTop: 12 }}><b>Retirada:</b> {PICKUP_LABEL[o.pickupMethod]}{o.pickupPerson ? ` — ${o.pickupPerson}` : ""}</p>
+          <p className="small" style={{ marginTop: 12 }}><b>{deliveryLine(o).label}:</b> {deliveryLine(o).text}</p>
           {o.notes && <p className="small"><b>Observações:</b> {o.notes}</p>}
           {o.cancelReason && <p className="small" style={{ color: "var(--bad)" }}><b>Motivo do cancelamento:</b> {o.cancelReason}</p>}
         </section>

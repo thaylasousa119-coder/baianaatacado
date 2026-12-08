@@ -50,10 +50,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
   return (
     <div className="container" style={{ paddingTop: 28, paddingBottom: 64 }}>
       <div className="row between" style={{ marginBottom: 18 }}>
-        <div>
-          <div className="eyebrow">{department ? DEPT_LABEL[department] : "Catálogo completo"}</div>
-          <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.2rem)", marginTop: 8 }}>{current?.name ?? (sp.promo ? "Ofertas" : "Catálogo")}</h1>
-        </div>
+        <h1 className="title-md">{current?.name ?? (sp.promo ? "Ofertas" : department ? DEPT_LABEL[department] : "Catálogo")}</h1>
         <nav className="dept-tabs" aria-label="Departamentos">
           <Link href={qs({ dep: undefined, cat: undefined, p: undefined })} className={!department ? "active" : ""}>Todos</Link>
           <Link href={qs({ dep: DEPT_SLUG.ACESSORIOS, cat: undefined, p: undefined })} className={department === "ACESSORIOS" ? "active" : ""}>Acessórios</Link>
@@ -63,7 +60,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
 
       <form action="/catalogo" className="search-bar" role="search">
         {Object.entries(sp).filter(([k, v]) => v && !["q", "p"].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-        <input className="input" name="q" defaultValue={sp.q} placeholder="Busque por modelo, cor, SKU ou código: “A15 rosa”, “tela iPhone 13”, “fonte 20W”" aria-label="Buscar" />
+        <input className="input" name="q" defaultValue={sp.q} placeholder="Buscar: “capa iPhone 15”, “tela A15”, “fonte 20W”" aria-label="Buscar" />
         <button className="btn btn-dark" aria-label="Buscar"><IconSearch /></button>
       </form>
 
@@ -103,8 +100,8 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
             <div className="row" style={{ gap: 8 }}>
               <Link href={qs({ estoque: sp.estoque ? undefined : "1", p: undefined })} className={`chip${sp.estoque ? " active" : ""}`}>Com estoque</Link>
               <div className="view-toggle" role="group" aria-label="Modo de visualização">
-                <Link href={qs({ modo: undefined, p: undefined })} className={!quick ? "active" : ""} aria-label="Modo visual"><span className="row" style={{ gap: 6 }}><IconGrid size={16} /> Visual</span></Link>
-                <Link href={qs({ modo: "rapido", p: undefined })} className={quick ? "active" : ""} aria-label="Compra rápida"><span className="row" style={{ gap: 6 }}><IconList size={16} /> Compra rápida</span></Link>
+                <Link href={qs({ modo: undefined, p: undefined })} className={!quick ? "active" : ""} aria-label="Ver com fotos"><span className="row" style={{ gap: 6 }}><IconGrid size={16} /> Fotos</span></Link>
+                <Link href={qs({ modo: "rapido", p: undefined })} className={quick ? "active" : ""} aria-label="Compra rápida"><span className="row" style={{ gap: 6 }}><IconList size={16} /> Lista rápida</span></Link>
               </div>
             </div>
           </div>
@@ -118,7 +115,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
           ) : quick ? (
             <QuickBuy rows={products.flatMap(toQuickRows)} />
           ) : (
-            <div className="grid grid-4" style={{ gridTemplateColumns: undefined }}>
+            <div className="catalog-grid">
               {products.map((p) => <ProductCard key={p.id} p={toCard(p)} href={`/produto/${p.slug}`} />)}
             </div>
           )}

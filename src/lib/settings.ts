@@ -25,6 +25,10 @@ export type SiteSettings = {
   notifyEmails: string[];
   notifyWhatsapps: string[];
   pickupInfo: string;
+  shippingInfo: string;
+  /** Fotos opcionais dos cartões de departamento na página inicial. */
+  deptImageAcessorios: string | null;
+  deptImagePecas: string | null;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -32,11 +36,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   brandTagline: "Atacado Digital",
   foundedYear: 2013,
   logoUrl: null,
-  heroHeadline: "O melhor da tecnologia, em escala para o seu negócio.",
-  heroText:
-    "Acessórios premium, linha Apple e peças para assistência técnica. Atacado exclusivo para lojistas, revendedores e assistências.",
+  heroHeadline: "Tecnologia premium para a sua loja vender mais.",
+  heroText: "Acessórios e peças no atacado, com a curadoria de quem conhece o balcão.",
   aboutText:
-    "Desde 2013, a Baiana Celular conecta pessoas ao melhor da tecnologia em Mossoró. O atacado nasce dessa história: curadoria de produtos, estoque real e atendimento de quem conhece o balcão do lojista.",
+    "Começamos em 2013, em Mossoró, atendendo no balcão. Hoje abastecemos lojas e assistências técnicas do Brasil inteiro com a mesma curadoria e o mesmo cuidado.",
   storeName: "Baiana Celular Atacado — Loja 2",
   address: "TED Mall, Avenida Rio Branco, 272",
   district: "Bom Jardim",
@@ -54,7 +57,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notifyEmails: [],
   notifyWhatsapps: [],
   pickupInfo:
-    "Pedidos são separados na loja. Você pode retirar pessoalmente ou enviar alguém (táxi, motoboy ou funcionário) informando o nome no pedido.",
+    "Seu pedido fica separado na loja. Retire pessoalmente ou envie alguém de confiança: basta informar o nome no pedido.",
+  shippingInfo: "Enviamos para todo o Brasil. Frete e prazo são combinados com o nosso time no WhatsApp.",
+  deptImageAcessorios: null,
+  deptImagePecas: null,
 };
 
 const KEY = "site";

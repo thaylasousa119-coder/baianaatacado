@@ -28,8 +28,8 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   AWAITING_PAYMENT: "Aguardando pagamento",
   PAID: "Pagamento confirmado",
   SEPARATING: "Em separação",
-  READY_FOR_PICKUP: "Disponível para retirada",
-  PICKED_UP: "Retirado",
+  READY_FOR_PICKUP: "Pronto para envio ou retirada",
+  PICKED_UP: "Enviado ou retirado",
   COMPLETED: "Concluído",
   CANCELLED: "Cancelado",
 };
@@ -42,6 +42,14 @@ export const ORDER_FLOW: OrderStatus[] = [
 export const PAID_STATUSES: OrderStatus[] = ["PAID", "SEPARATING", "READY_FOR_PICKUP", "PICKED_UP", "COMPLETED"];
 
 export const PICKUP_LABEL: Record<PickupMethod, string> = {
-  STORE_PICKUP: "Retiro pessoalmente na loja",
-  COURIER_PICKUP: "Vou enviar alguém buscar (táxi, motoboy ou funcionário)",
+  SHIPPING: "Envio para o meu endereço",
+  STORE_PICKUP: "Retirada na loja",
+  COURIER_PICKUP: "Retirada por terceiro",
 };
+
+/** Linha de entrega/retirada exibida no pedido (site e painel). */
+export function deliveryLine(o: { pickupMethod: PickupMethod; pickupPerson: string | null; shippingAddress?: string | null }) {
+  if (o.pickupMethod === "SHIPPING") return { label: "Entrega", text: `Envio para ${o.shippingAddress ?? "o endereço do cadastro"} · frete a combinar` };
+  if (o.pickupMethod === "COURIER_PICKUP") return { label: "Retirada", text: `Por terceiro${o.pickupPerson ? `: ${o.pickupPerson}` : ""}` };
+  return { label: "Retirada", text: "Na loja, pelo próprio lojista" };
+}

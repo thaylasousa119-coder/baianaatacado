@@ -13,9 +13,9 @@ export default async function Termos() {
       <h3>2. Conta</h3>
       <p>O lojista é responsável pela veracidade dos dados e pela guarda da senha. O acesso é individual e não deve ser compartilhado.</p>
       <h3>3. Pedidos e pagamento</h3>
-      <p>O pedido feito na plataforma é uma solicitação. Ele é confirmado pelo atendimento do departamento pelo WhatsApp, onde são combinados pagamento e retirada. Um pedido só é considerado pago após a confirmação da nossa equipe. Preços e disponibilidade são conferidos no momento do pedido e podem mudar sem aviso até a confirmação.</p>
-      <h3>4. Retirada</h3>
-      <p>Os pedidos são retirados na loja ({s.storeName}, {s.address}, {s.district}, {s.city}). O lojista pode indicar outra pessoa para buscar, informando o nome no pedido.</p>
+      <p>O pedido feito na plataforma é uma solicitação. Ele é confirmado pelo atendimento do departamento pelo WhatsApp, onde são combinados pagamento, frete e retirada. Um pedido só é considerado pago após a confirmação da nossa equipe. Preços e disponibilidade são conferidos no momento do pedido e podem mudar sem aviso até a confirmação.</p>
+      <h3>4. Envio e retirada</h3>
+      <p>Enviamos para todo o Brasil, com frete e prazo combinados no atendimento. O pedido também pode ser retirado na loja ({s.storeName}, {s.address}, {s.district}, {s.city}), pelo próprio lojista ou por quem ele indicar no pedido.</p>
       <h3>5. Garantia e trocas</h3>
       <p>As condições de garantia de cada produto são informadas na página do produto e confirmadas no atendimento.</p>
       <h3>6. Contato</h3>

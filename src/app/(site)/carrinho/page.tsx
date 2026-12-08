@@ -33,7 +33,7 @@ export default async function Carrinho({ searchParams }: { searchParams: Promise
   return (
     <div className="container" style={{ paddingTop: 28, paddingBottom: 72, maxWidth: 980 }}>
       <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.2rem)", marginBottom: 8 }}>Carrinho</h1>
-      <p className="muted" style={{ marginBottom: 20 }}>Cada departamento tem o seu pedido e o seu atendimento no WhatsApp.</p>
+      <p className="muted" style={{ marginBottom: 20 }}>Acessórios e peças são pedidos separados, cada um com o seu atendimento.</p>
       <Flash sp={sp} />
       {items.length === 0 && (
         <div className="card" style={{ textAlign: "center", marginTop: 16 }}>
@@ -89,6 +89,13 @@ export default async function Carrinho({ searchParams }: { searchParams: Promise
           </section>
         );
       })}
+      {items.length > 0 && (
+        <div className="delivery-strip">
+          <div><b>Enviamos para todo o Brasil</b><span>Frete e prazo combinados no WhatsApp.</span></div>
+          <div><b>Retirada em Mossoró</b><span>Seu pedido fica separado na loja.</span></div>
+          <div><b>Alguém vai buscar?</b><span>Táxi, mototáxi ou sua equipe: é só informar o nome.</span></div>
+        </div>
+      )}
     </div>
   );
 }

@@ -19,8 +19,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        {/* Ativa as animações de entrada antes da primeira pintura (evita piscar). */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-reveal')" }} />
+        {/* Ativa as animações de entrada antes da primeira pintura (evita piscar) e a abertura da marca,
+            só na página inicial e uma vez por sessão. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var d=document.documentElement;d.classList.add('js-reveal');try{if(location.pathname==='/'&&!sessionStorage.getItem('ba_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('show-intro');sessionStorage.setItem('ba_intro','1')}}catch(e){}})()",
+          }}
+        />
       </head>
       <body>{children}</body>
     </html>

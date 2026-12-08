@@ -51,7 +51,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
         <SubmitButton className="btn btn-dark">Alterar senha</SubmitButton>
       </form>
       <div className="card flat small">
-        <b>Retirada:</b> {s.storeName} · {s.address} · {s.district}, {s.city} · {s.reference}
+        <b>Retirada na loja:</b> {s.storeName} · {s.address} · {s.district}, {s.city} · {s.reference}
       </div>
     </div>
   );

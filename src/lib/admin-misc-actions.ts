@@ -48,6 +48,16 @@ export async function categoryAction(fd: FormData) {
       [sibs[i], sibs[j]] = [sibs[j], sibs[i]];
       await db.$transaction(sibs.map((s, k) => db.category.update({ where: { id: s.id }, data: { sortOrder: k } })));
     }
+  } else if (op === "image") {
+    const f = fd.get("image");
+    if (!(f instanceof File) || f.size === 0) to(P, "erro", "Escolha uma foto.");
+    let url = "";
+    try { url = (await saveUpload(f as File, { uploadedById: me.id })).url; } catch (e) { to(P, "erro", e instanceof UploadError ? e.message : "Falha no envio da foto."); }
+    await db.category.update({ where: { id }, data: { imageUrl: url } });
+    await audit({ type: "staff", id: me.id, name: me.name }, "category.image", { entity: "Category", entityId: id, after: { imageUrl: url } });
+  } else if (op === "noimage") {
+    await db.category.update({ where: { id }, data: { imageUrl: null } });
+    await audit({ type: "staff", id: me.id, name: me.name }, "category.image", { entity: "Category", entityId: id, after: { imageUrl: null } });
   } else if (op === "delete") {
     const [products, children] = await Promise.all([db.product.count({ where: { categoryId: id } }), db.category.count({ where: { parentId: id } })]);
     if (products || children) to(P, "erro", "Só é possível excluir categoria sem produtos e sem subcategorias. Oculte-a ou mova os produtos antes.");
@@ -210,7 +220,7 @@ export async function settingsAction(fd: FormData) {
     aboutText: g("aboutText") || before.aboutText,
     storeName: g("storeName"), address: g("address"), district: g("district"), city: g("city"), reference: g("reference"),
     mapsUrl: /^https:\/\//.test(g("mapsUrl")) ? g("mapsUrl") : before.mapsUrl,
-    instagram: g("instagram").replace(/^@/, ""), hours: g("hours"), pickupInfo: g("pickupInfo") || before.pickupInfo,
+    instagram: g("instagram").replace(/^@/, ""), hours: g("hours"), pickupInfo: g("pickupInfo") || before.pickupInfo, shippingInfo: g("shippingInfo") || before.shippingInfo,
     whatsappAcessorios: onlyDigits(wa[0]), whatsappPecas: onlyDigits(wa[1]),
     requireDocument: fd.get("requireDocument") === "on",
     minOrderValue: minOrder && Number(minOrder) > 0 ? Number(minOrder) : null,
@@ -223,6 +233,13 @@ export async function settingsAction(fd: FormData) {
     try { patch.logoUrl = (await saveUpload(logo, { uploadedById: me.id })).url; } catch (e) { to(P, "erro", e instanceof UploadError ? e.message : "Falha no envio da logo."); }
   }
   if (fd.get("removeLogo") === "on") patch.logoUrl = null;
+  for (const k of ["deptImageAcessorios", "deptImagePecas"] as const) {
+    const f = fd.get(k);
+    if (f instanceof File && f.size > 0) {
+      try { patch[k] = (await saveUpload(f, { uploadedById: me.id })).url; } catch (e) { to(P, "erro", e instanceof UploadError ? e.message : "Falha no envio da foto."); }
+    }
+    if (fd.get(`remove_${k}`) === "on") patch[k] = null;
+  }
   await saveSettings(patch);
   await audit({ type: "staff", id: me.id, name: me.name }, "settings.update", { entity: "Setting", entityId: "site", before, after: patch, ip: await clientIp() });
   revalidatePath("/", "layout");

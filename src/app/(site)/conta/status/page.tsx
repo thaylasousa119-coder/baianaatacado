@@ -17,8 +17,8 @@ export default async function Status({ searchParams }: { searchParams: Promise<{
   const s = await getSettings();
   const msg: Record<string, string> = {
     PENDING_VERIFICATION: "Enviamos um link para o seu e-mail. Confirme para seguir para a aprovação.",
-    PENDING_APPROVAL: "Recebemos seu cadastro. Nossa equipe está conferindo os dados e você será avisado assim que for aprovado.",
-    REJECTED: "Seu cadastro não foi aprovado." + (c.statusReason ? ` Motivo: ${c.statusReason}` : ""),
+    PENDING_APPROVAL: "Recebemos seu cadastro. Nossa equipe está conferindo os dados e avisaremos você assim que o acesso for liberado.",
+    REJECTED: "Não foi possível aprovar o seu cadastro." + (c.statusReason ? ` Motivo: ${c.statusReason}` : ""),
     BLOCKED: "Seu acesso está bloqueado. Fale com a Baiana Celular.",
     INACTIVE: "Seu cadastro está inativo. Fale com o atendimento para reativar.",
   };

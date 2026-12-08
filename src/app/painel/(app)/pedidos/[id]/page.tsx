@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireStaff } from "@/lib/auth";
 import { orderCancelAction, orderStatusAction } from "@/lib/admin-order-actions";
 import { db } from "@/lib/db";
-import { DEPT_LABEL, ORDER_STATUS_LABEL, PICKUP_LABEL } from "@/lib/labels";
+import { DEPT_LABEL, ORDER_STATUS_LABEL, deliveryLine } from "@/lib/labels";
 import { brl } from "@/lib/money";
 import { nextStatuses } from "@/lib/orders";
 import { formatPhone, waNumber } from "@/lib/br";
@@ -21,7 +21,7 @@ export default async function PedidoAdmin({ params, searchParams }: { params: Pr
   if (!o) notFound();
   const next = nextStatuses(o.status);
   const canCancel = !["CANCELLED", "PICKED_UP", "COMPLETED"].includes(o.status) && me.perms.has("orders.cancel");
-  const readyMsg = `Olá! Seu pedido ${o.number} da Baiana Celular Atacado está separado e disponível para retirada.`;
+  const readyMsg = o.pickupMethod === "SHIPPING" ? `Olá! Seu pedido ${o.number} da Baiana Celular Atacado está separado e pronto para envio.` : `Olá! Seu pedido ${o.number} da Baiana Celular Atacado está separado e disponível para retirada.`;
   return (
     <div className="stack" style={{ ["--gap" as string]: "20px" }}>
       <div className="admin-head">
@@ -47,7 +47,7 @@ export default async function PedidoAdmin({ params, searchParams }: { params: Pr
           <div className="small stack" style={{ marginTop: 14, ["--gap" as string]: "6px" }}>
             <div><b>Lojista:</b> <Link href={`/painel/lojistas/${o.customerId}`} style={{ color: "var(--blue)" }}>{o.customer.storeName}</Link> · {o.customer.responsibleName} · {formatPhone(o.customer.whatsapp)}</div>
             <div><b>Vendedor:</b> {o.customer.seller?.name ?? "—"}</div>
-            <div><b>Retirada:</b> {PICKUP_LABEL[o.pickupMethod]}{o.pickupPerson ? ` — ${o.pickupPerson}` : ""}</div>
+            <div><b>{deliveryLine(o).label}:</b> {deliveryLine(o).text}</div>
             {o.notes && <div><b>Observações:</b> {o.notes}</div>}
             {o.cancelReason && <div style={{ color: "var(--bad)" }}><b>Cancelamento:</b> {o.cancelReason}</div>}
           </div>

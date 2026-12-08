@@ -1,15 +1,35 @@
 "use client";
 import { useState } from "react";
 
-export function PickupFields() {
-  const [m, setM] = useState("STORE_PICKUP");
+type Opt = { value: "SHIPPING" | "STORE_PICKUP" | "COURIER_PICKUP"; title: string; text: string };
+
+/** Escolha de como o lojista recebe o pedido: envio, retirada própria ou retirada por terceiro. */
+export function PickupFields({ address, store }: { address: string; store: string }) {
+  const [m, setM] = useState<Opt["value"]>("SHIPPING");
+  const opts: Opt[] = [
+    { value: "SHIPPING", title: "Receber no meu endereço", text: address },
+    { value: "STORE_PICKUP", title: "Retirar na loja", text: store },
+    { value: "COURIER_PICKUP", title: "Enviar alguém buscar", text: "Táxi, mototáxi ou alguém da sua equipe. Entregamos o pedido a quem você indicar." },
+  ];
   return (
-    <div className="stack" style={{ ["--gap" as string]: "10px" }}>
-      <label className="check"><input type="radio" name="pickupMethod" value="STORE_PICKUP" checked={m === "STORE_PICKUP"} onChange={() => setM("STORE_PICKUP")} /> <span>Retiro pessoalmente na loja</span></label>
-      <label className="check"><input type="radio" name="pickupMethod" value="COURIER_PICKUP" checked={m === "COURIER_PICKUP"} onChange={() => setM("COURIER_PICKUP")} /> <span>Vou enviar alguém buscar (táxi, motoboy ou funcionário)</span></label>
-      {m === "COURIER_PICKUP" && (
-        <div className="field fade-up"><label htmlFor="pickupPerson">Nome de quem vai buscar</label><input className="input" id="pickupPerson" name="pickupPerson" maxLength={120} required placeholder="Ex.: Taxista João, placa ABC-1234" /></div>
-      )}
+    <div className="choice-list" role="radiogroup" aria-label="Como você quer receber">
+      {opts.map((o) => (
+        <label key={o.value} className={`choice${m === o.value ? " on" : ""}`}>
+          <input type="radio" name="pickupMethod" value={o.value} checked={m === o.value} onChange={() => setM(o.value)} />
+          <span className="choice-dot" aria-hidden />
+          <span className="choice-body">
+            <b>{o.title}</b>
+            <span>{o.text}</span>
+            {o.value === "SHIPPING" && m === "SHIPPING" && <em>Frete e prazo combinados no WhatsApp. Para outro endereço, escreva nas observações.</em>}
+            {o.value === "COURIER_PICKUP" && m === "COURIER_PICKUP" && (
+              <span className="field fade-up" style={{ marginTop: 10 }}>
+                <span className="sr-only">Nome de quem vai buscar</span>
+                <input className="input" name="pickupPerson" maxLength={120} required placeholder="Nome de quem vai buscar (ex.: João, táxi placa ABC-1234)" />
+              </span>
+            )}
+          </span>
+        </label>
+      ))}
     </div>
   );
 }

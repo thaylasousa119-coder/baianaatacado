@@ -15,6 +15,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <div className={approved ? "has-tabbar" : undefined}>
+      <div className="intro" aria-hidden>
+        <div><span className="wordmark"><b>BAIANA CELULAR</b><span>ATACADO DIGITAL</span></span><div className="bar" /></div>
+      </div>
       <header className="site-header">
         <div className="container">
           <Brand logoUrl={s.logoUrl} />
@@ -29,9 +32,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             ) : (
               <>
                 <Link href="/#departamentos">Departamentos</Link>
-                <Link href="/#como-funciona">Como funciona</Link>
-                <Link href="/#sobre">Nossa história</Link>
-                <Link href="/#loja">Retirada</Link>
+                <Link href="/#como-funciona">Como comprar</Link>
+                <Link href="/#contato">Contato</Link>
               </>
             )}
           </nav>
@@ -49,7 +51,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             ) : (
               <>
                 <Link href="/entrar" className="btn btn-ghost btn-sm">Entrar</Link>
-                <Link href="/cadastro" className="btn btn-primary btn-sm">Seja lojista</Link>
+                <Link href="/cadastro" className="btn btn-primary btn-sm">Cadastre sua loja</Link>
               </>
             )}
           </div>
@@ -58,12 +60,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <main>{children}</main>
 
-      <footer className="site-footer">
+      <footer className="site-footer" id="contato">
         <div className="container">
           <div className="cols">
             <div className="stack" style={{ ["--gap" as string]: "14px" }}>
               <Brand logoUrl={null} light />
-              <p>Atacado exclusivo para lojistas, revendedores e assistências técnicas. Desde {s.foundedYear}, conectando pessoas ao melhor da tecnologia.</p>
+              <p>Atacado para lojas, revendedores e assistências técnicas. Desde {s.foundedYear} em Mossoró, enviando para todo o Brasil.</p>
             </div>
             <div>
               <h4>Atendimento</h4>
@@ -71,7 +73,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               <p style={{ marginTop: 10 }}>Peças e maquinários<br /><a href={`https://wa.me/55${s.whatsappPecas}`} target="_blank" rel="noopener">{formatPhone(s.whatsappPecas)}</a></p>
             </div>
             <div>
-              <h4>Retirada</h4>
+              <h4>Loja</h4>
               <p>{s.storeName}<br />{s.address}<br />{s.district}, {s.city}<br /><span className="muted">{s.reference}</span></p>
               {s.hours && <p style={{ marginTop: 10 }}>{s.hours}</p>}
             </div>

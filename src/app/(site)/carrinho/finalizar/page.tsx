@@ -61,17 +61,19 @@ export default async function Finalizar({ searchParams }: { searchParams: Promis
         </section>
 
         <section className="card flat stack" style={{ ["--gap" as string]: "12px" }}>
-          <h3>3. Retirada</h3>
-          <p className="small muted">{s.storeName} · {s.address} · {s.district} · {s.reference}</p>
-          <PickupFields />
+          <h3>3. Como você quer receber</h3>
+          <PickupFields
+            address={`${c.street}, ${c.number}${c.complement ? ` (${c.complement})` : ""} · ${c.district}, ${c.city}/${c.state}`}
+            store={`${s.address} · ${s.district}, ${s.city} · ${s.reference}`}
+          />
         </section>
 
         <section className="card flat stack" style={{ ["--gap" as string]: "10px" }}>
           <h3>4. Observações</h3>
-          <textarea className="textarea" name="notes" maxLength={1000} placeholder="Ex.: separar por modelo, horário que o táxi passa, etc." />
+          <textarea className="textarea" name="notes" maxLength={1000} placeholder="Ex.: separar por modelo, horário da retirada, outro endereço de entrega" />
         </section>
 
-        <div className="alert info small">Ao confirmar, o pedido é registrado com número e você é levado ao WhatsApp de {DEPT_LABEL[dep].toLowerCase()} para combinar o pagamento. O pedido só é considerado pago depois da confirmação da nossa equipe.</div>
+        <p className="small muted">Ao confirmar, o pedido recebe um número e abrimos o WhatsApp de {DEPT_LABEL[dep].toLowerCase()} para você combinar o pagamento com a nossa equipe.</p>
         <SubmitButton className="btn btn-primary btn-block" pendingText="Registrando pedido…">Confirmar pedido · {brl(total)}</SubmitButton>
       </form>
     </div>

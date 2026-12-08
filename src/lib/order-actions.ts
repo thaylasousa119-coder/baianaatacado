@@ -15,7 +15,10 @@ export async function placeOrderAction(fd: FormData) {
   const c = await requireApprovedCustomer();
   const dep = String(fd.get("department")) as Department;
   if (!["ACESSORIOS", "PECAS"].includes(dep)) redirect("/carrinho");
-  const pickupMethod = (String(fd.get("pickupMethod")) === "COURIER_PICKUP" ? "COURIER_PICKUP" : "STORE_PICKUP") as PickupMethod;
+  const rawMethod = String(fd.get("pickupMethod"));
+  const pickupMethod = (["SHIPPING", "COURIER_PICKUP", "STORE_PICKUP"].includes(rawMethod) ? rawMethod : "STORE_PICKUP") as PickupMethod;
+  // Endereço de entrega vem do cadastro (não do formulário), para não aceitar texto arbitrário.
+  const shippingAddress = `${c.street}, ${c.number}${c.complement ? ` (${c.complement})` : ""} — ${c.district}, ${c.city}/${c.state} · CEP ${c.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2")}`;
   const pickupPerson = String(fd.get("pickupPerson") ?? "").slice(0, 120);
   const notes = String(fd.get("notes") ?? "").slice(0, 1000);
   const depSlug = dep === "ACESSORIOS" ? "acessorios" : "pecas";
@@ -25,7 +28,7 @@ export async function placeOrderAction(fd: FormData) {
   }
   let number: string;
   try {
-    const order = await createOrderFromCart({ customerId: c.id, department: dep, pickupMethod, pickupPerson, notes });
+    const order = await createOrderFromCart({ customerId: c.id, department: dep, pickupMethod, pickupPerson, shippingAddress, notes });
     number = order.number;
     await audit({ type: "customer", id: c.id, name: c.storeName }, "order.create", { entity: "Order", entityId: order.id, after: { number: order.number, total: order.total.toString() }, ip: await clientIp() });
     await notifyAdmins("order.new", `Novo pedido ${order.number}`, `${c.storeName} · ${DEPT_LABEL[dep]} · ${brl(order.total)} · ${order.items.length} itens`, `/painel/pedidos/${order.id}`);

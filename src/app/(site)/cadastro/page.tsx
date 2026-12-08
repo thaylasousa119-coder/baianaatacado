@@ -13,7 +13,7 @@ export default async function Cadastro() {
       <div className="auth-card wide card fade-up">
         <div className="eyebrow">Atacado exclusivo</div>
         <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.1rem)", marginTop: 10 }}>Cadastro de lojista</h1>
-        <p className="muted" style={{ marginTop: 8, marginBottom: 28 }}>Para lojas, revendedores e assistências técnicas. Depois de aprovado, você vê preços de atacado, estoque e faz pedidos.</p>
+        <p className="muted" style={{ marginTop: 8, marginBottom: 28 }}>Para lojas, revendedores e assistências técnicas. Depois da aprovação, você vê os preços de atacado e faz seus pedidos.</p>
         <SignupForm requireDocument={s.requireDocument} />
       </div>
     </div>

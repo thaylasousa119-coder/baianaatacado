@@ -86,7 +86,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="kpis">
         <div className="kpi"><span>Pedidos recebidos</span><b>{totalOrders}</b><small>{count(["CANCELLED"])} cancelados</small></div>
         <div className="kpi"><span>Pendentes</span><b>{count(["RECEIVED", "CHECKING", "AWAITING_PAYMENT", "PAID", "SEPARATING", "READY_FOR_PICKUP"])}</b><small>{count(["RECEIVED"])} sem conferência</small></div>
-        <div className="kpi"><span>Concluídos</span><b>{count(["PICKED_UP", "COMPLETED"])}</b><small>retirados ou finalizados</small></div>
+        <div className="kpi"><span>Concluídos</span><b>{count(["PICKED_UP", "COMPLETED"])}</b><small>entregues ou finalizados</small></div>
         <div className="kpi"><span>Lojistas aguardando</span><b>{pendingApproval}</b><small>{newSignups} novos cadastros no período</small></div>
         {fin && <>
           <div className="kpi"><span>Faturamento confirmado</span><b>{brl(paidSum)}</b><small>pagamento confirmado pela equipe</small></div>

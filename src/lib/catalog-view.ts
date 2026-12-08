@@ -11,7 +11,7 @@ export function toCard(p: CustomerProduct): CardProduct {
     name: p.name,
     brand: p.brand,
     isNew: p.isNew,
-    image: p.images[0]?.url ?? null,
+    images: p.images.map((i) => i.url),
     price: min ? { from: min.now, original: min.promo ? min.base : null, promo: prices.some((x) => x.promo), variants: p.variants.length } : null,
   };
 }

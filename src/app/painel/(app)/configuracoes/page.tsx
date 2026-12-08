@@ -32,6 +32,17 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <F name="heroText" label="Texto da página inicial" value={s.heroText} />
           <F name="aboutText" label="Nossa história" value={s.aboutText} area />
         </div>
+        <div className="form-grid two">
+          {([["deptImageAcessorios", "Foto do bloco Acessórios (página inicial)"], ["deptImagePecas", "Foto do bloco Peças e ferramentas (página inicial)"]] as const).map(([k, label]) => (
+            <div key={k} className="field">
+              <label>{label}</label>
+              {s[k] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={s[k]!} alt="" style={{ height: 90, width: 160, objectFit: "cover", borderRadius: 8 }} /> : <span className="hint">Sem foto: o bloco usa a ilustração padrão.</span>}
+              <input className="input" type="file" name={k} accept="image/png,image/webp,image/jpeg" />
+              {s[k] && <label className="check"><input type="checkbox" name={`remove_${k}`} /> <span>Remover foto</span></label>}
+              <span className="hint">Opcional. Ideal: foto vertical ou quadrada, pelo menos 1200 px.</span>
+            </div>
+          ))}
+        </div>
       </section>
       <section className="card flat stack" style={{ ["--gap" as string]: "14px" }}>
         <h3>Loja e atendimento</h3>
@@ -47,6 +58,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <F name="whatsappAcessorios" label="WhatsApp · Acessórios" value={formatPhone(s.whatsappAcessorios)} />
           <F name="whatsappPecas" label="WhatsApp · Peças e maquinários" value={formatPhone(s.whatsappPecas)} />
           <F name="pickupInfo" label="Texto sobre retirada" value={s.pickupInfo} area />
+          <F name="shippingInfo" label="Texto sobre envio" value={s.shippingInfo} area />
         </div>
       </section>
       <section className="card flat stack" style={{ ["--gap" as string]: "14px" }}>
