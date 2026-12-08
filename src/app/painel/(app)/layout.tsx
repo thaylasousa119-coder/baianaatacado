@@ -39,7 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="me">
           <div style={{ color: "#fff", fontWeight: 600 }}>{me.name}</div>
           <div className="tiny">{ROLE_LABEL[me.role]}{!me.totpEnabled && <span style={{ color: "#ffcc66" }}> · 2FA desligado</span>}</div>
-          <form action={staffLogoutAction} style={{ marginTop: 10 }}><button className="btn btn-sm" style={{ color: "#fff", padding: 0 }}><IconLogout size={16} /> Sair</button></form>
+          <form action={staffLogoutAction} style={{ marginTop: 10 }}><button className="btn btn-sm" style={{ color: "#fff", padding: 0, background: "none" }}><IconLogout size={16} /> Sair</button></form>
         </div>
       </aside>
       <div style={{ minWidth: 0 }}>

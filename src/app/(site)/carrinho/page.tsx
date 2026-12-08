@@ -73,7 +73,7 @@ export default async function Carrinho({ searchParams }: { searchParams: Promise
                   </form>
                   <form action={removeCartLine} style={{ gridColumn: "2" }}>
                     <input type="hidden" name="variantId" value={v.id} />
-                    <button className="btn btn-sm" style={{ color: "var(--bad)", padding: 0 }}>Remover</button>
+                    <button className="btn btn-sm" style={{ color: "var(--bad)", padding: 0, background: "none", minHeight: 0 }}>Remover</button>
                   </form>
                 </div>
               );
