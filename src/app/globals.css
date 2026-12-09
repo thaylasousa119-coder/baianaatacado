@@ -437,7 +437,7 @@ p { margin: 0; }
 .proof-grid { display: grid; gap: 36px; grid-template-columns: 1fr; text-align: center; }
 @media (min-width: 800px) { .proof-grid { grid-template-columns: repeat(3, 1fr); } }
 .proof-grid b { display: block; font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.04em; font-weight: 650; background: linear-gradient(180deg, #fff, #a9bdf5); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.proof-grid span { display: block; margin-top: 6px; color: rgba(255,255,255,.66); }
+.proof-grid > div > span { display: block; margin-top: 6px; color: rgba(255,255,255,.66); }
 
 /* Passos */
 .steps2 { list-style: none; padding: 0; margin: 48px auto 0; display: grid; gap: 14px; max-width: 1000px; grid-template-columns: 1fr; counter-reset: none; }
@@ -548,3 +548,109 @@ html.show-intro .hero2 .fade-up.d3 { animation-delay: 1.51s; }
 .js-reveal .catalog-grid > *:nth-child(2) { animation-delay: .04s; } .js-reveal .catalog-grid > *:nth-child(3) { animation-delay: .08s; }
 .js-reveal .catalog-grid > *:nth-child(4) { animation-delay: .12s; } .js-reveal .catalog-grid > *:nth-child(5) { animation-delay: .16s; }
 .js-reveal .catalog-grid > *:nth-child(6) { animation-delay: .2s; } .js-reveal .catalog-grid > *:nth-child(n+7) { animation-delay: .24s; }
+
+/* =====================================================================
+   Vitrine 3 — movimento: fundo quadriculado, cenas animadas, ícones.
+   Tudo em CSS (sem biblioteca), leve no celular. Respeita "reduzir movimento".
+   ===================================================================== */
+/* Folha quadriculada cinza, que some nas bordas */
+.grid-bg { position: relative; isolation: isolate; }
+.grid-bg::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(29,29,31,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(29,29,31,.07) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%); }
+.grid-dark::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 44px 44px; animation: gridPan 30s linear infinite;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 80%); mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 80%); }
+.hero2.has-media.grid-dark::after { display: none; }
+@keyframes gridPan { to { background-position: 44px 44px; } }
+
+/* Cartões dos departamentos com cena */
+.tile-scene { min-height: 520px; }
+@media (min-width: 800px) { .tile-scene { min-height: 600px; } }
+.tile-scene:not(.dark):not(.photo) { background: rgba(245,245,247,.86); backdrop-filter: blur(2px); }
+.tile-chips { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tile-chips li { font-size: .8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--white); color: var(--ink-2); border: 1px solid var(--line); }
+.tile.dark .tile-chips li { background: rgba(255,255,255,.08); color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.14); }
+.tile.photo .tile-chips li { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+
+/* --- Cena: acessórios flutuando --- */
+.acc-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; z-index: -1; pointer-events: none; }
+.acc-item { position: absolute; z-index: 1; will-change: transform; filter: drop-shadow(0 18px 22px rgba(7,27,60,.16)); }
+.acc-item svg { display: block; width: 100%; height: auto; }
+.acc-phone { width: 30%; max-width: 150px; left: 37%; bottom: 14%; animation: floatA 6s ease-in-out infinite; --r: -8deg; }
+.acc-bank  { width: 20%; max-width: 100px; left: 9%;  bottom: 22%; animation: floatB 7s ease-in-out infinite -1.5s; --r: 10deg; }
+.acc-buds  { width: 24%; max-width: 120px; right: 8%; top: 4%;   animation: floatB 5.5s ease-in-out infinite -3s; --r: -14deg; }
+.acc-brick { width: 19%; max-width: 96px;  right: 13%; bottom: 10%; animation: floatA 6.5s ease-in-out infinite -2s; --r: 8deg; }
+@keyframes floatA { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-14px) rotate(calc(var(--r) + 3deg)); } }
+@keyframes floatB { 0%,100% { transform: translateY(-6px) rotate(var(--r)); } 50% { transform: translateY(10px) rotate(calc(var(--r) - 4deg)); } }
+.acc-shadow { position: absolute; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(7,27,60,.22), transparent); animation: shadowPulse 6s ease-in-out infinite; }
+.s-phone { width: 26%; left: 39%; bottom: 6%; }
+.s-bank { width: 16%; left: 11%; bottom: 14%; animation-duration: 7s; animation-delay: -1.5s; }
+.s-buds { display: none; }
+.s-brick { width: 15%; right: 15%; bottom: 3%; animation-duration: 6.5s; animation-delay: -2s; }
+@keyframes shadowPulse { 0%,100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.8); opacity: .6; } }
+.acc-cable { position: absolute; z-index: 0; left: 4%; right: 4%; bottom: 0; width: 92%; height: auto; opacity: .9; }
+.acc-flow { stroke-dasharray: 40 360; animation: flow 3.2s linear infinite; filter: drop-shadow(0 0 4px rgba(0,73,255,.6)); }
+@keyframes flow { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.acc-leds circle { fill: #cfd4db; animation: led 3.2s steps(1) infinite; }
+.acc-leds circle:nth-child(1) { fill: #0049ff; }
+.acc-leds circle:nth-child(2) { animation-delay: .8s; } .acc-leds circle:nth-child(3) { animation-delay: 1.6s; } .acc-leds circle:nth-child(4) { animation-delay: 2.4s; }
+@keyframes led { 0% { fill: #cfd4db; } 25%, 100% { fill: #0049ff; } }
+.acc-bolt { transform-origin: 80px 150px; animation: boltPop 3.2s var(--ease) infinite; }
+@keyframes boltPop { 0%, 60%, 100% { transform: scale(1); opacity: .95; } 70% { transform: scale(1.18); opacity: 1; } }
+.acc-led1 { animation: blink 2.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.acc-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #0049ff; box-shadow: 0 0 12px 2px rgba(0,73,255,.45); animation: spark 4s ease-in-out infinite; opacity: 0; }
+.acc-spark.k1 { left: 30%; top: 18%; } .acc-spark.k2 { left: 72%; top: 55%; animation-delay: 1.3s; } .acc-spark.k3 { left: 20%; top: 60%; animation-delay: 2.6s; }
+@keyframes spark { 0%, 100% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1); } 60% { opacity: 0; transform: scale(.6) translateY(-14px); } }
+.tile-scene:hover .acc-phone { animation-duration: 3s; }
+
+/* --- Cena: celular se abrindo em camadas (3D) --- */
+.xp { --k: .72; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: -1; perspective: 1400px; pointer-events: none; display: grid; place-items: center; }
+.xp-stack { position: relative; width: 112px; height: 224px; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg) translateZ(-80px); animation: xpTurn 14s ease-in-out infinite; }
+@media (min-width: 800px) { .xp { --k: 1; height: 66%; } .xp-stack { width: 140px; height: 280px; } }
+.xp-layer { position: absolute; inset: 0; transform-style: preserve-3d; animation: xpOpen 7s cubic-bezier(.65,0,.35,1) infinite; }
+.xp-layer svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.25)); }
+.xp-layer:nth-child(2) svg, .xp-layer:nth-child(3) svg { filter: drop-shadow(0 0 10px rgba(0,73,255,.25)); }
+@keyframes xpOpen { 0%, 14% { transform: translateZ(0); } 40%, 74% { transform: translateZ(calc(var(--z) * var(--k, 1))); } 96%, 100% { transform: translateZ(0); } }
+@keyframes xpTurn { 0%, 100% { transform: rotateX(56deg) rotateZ(-34deg) translateZ(-80px); } 50% { transform: rotateX(52deg) rotateZ(-22deg) translateZ(-80px); } }
+.xp-shadow { position: absolute; bottom: 8%; left: 50%; width: 46%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.xp-charge { animation: blink 1.6s ease-in-out infinite; }
+.xp-pulse { animation: chipPulse 2.2s ease-in-out infinite; }
+@keyframes chipPulse { 0%, 100% { opacity: 0; } 50% { opacity: .75; } }
+.tile.dark.tile-scene::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 28px 28px; -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 70%); mask-image: linear-gradient(180deg, transparent 20%, #000 70%); }
+
+/* Prova de marca com ícone */
+.proof-ico { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; margin-bottom: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #9fb7ff; }
+.proof-grid .reveal.in .proof-ico { animation: icoPop .8s var(--ease) both .2s; }
+@keyframes icoPop { from { transform: scale(.6) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Passos com ícone */
+.steps2 li { position: relative; background: var(--white); border: 1px solid var(--line); text-align: center; padding: 34px 24px 30px; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.steps2 li:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgba(7,27,60,.10); }
+.steps2 li .step-ico { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 16px; border-radius: 22px; background: var(--navy); color: var(--white); font-size: 1rem; animation: bob 4s ease-in-out infinite; }
+.steps2 li:nth-child(2) .step-ico { animation-delay: -1.3s; background: var(--royal); }
+.steps2 li:nth-child(3) .step-ico { animation-delay: -2.6s; background: var(--blue); }
+.steps2 li small { position: absolute; top: 14px; left: 18px; font-size: .78rem; font-weight: 700; color: var(--mineral); }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (min-width: 800px) {
+  .steps2 { position: relative; }
+  .steps2::before { content: ""; position: absolute; top: 68px; left: 16%; right: 16%; height: 2px; z-index: -1;
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 16px); background-size: 32px 2px; animation: dash 1.2s linear infinite; }
+}
+@keyframes dash { to { background-position: 32px 0; } }
+
+/* Mascote */
+.mascot { position: relative; display: inline-block; margin-bottom: 18px; animation: bob 3.6s ease-in-out infinite; }
+.mascot img { width: 112px; height: 112px; border-radius: 50%; border: 4px solid rgba(255,255,255,.9); box-shadow: 0 16px 40px rgba(7,27,60,.35); }
+.mascot i { position: absolute; right: -6px; top: 4px; font-style: normal; font-size: 1.6rem; transform-origin: 70% 70%; animation: wave 2.4s ease-in-out infinite; }
+@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-dark::after, .acc-item, .acc-shadow, .acc-flow, .acc-leds circle, .acc-spark, .acc-bolt, .xp-stack, .xp-charge, .xp-pulse, .step-ico, .mascot, .mascot i, .steps2::before { animation: none !important; }
+  .xp-layer { animation: none !important; transform: translateZ(calc(var(--z) * var(--k, 1))); }
+}

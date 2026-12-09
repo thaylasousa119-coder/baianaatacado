@@ -2,7 +2,10 @@ import Link from "next/link";
 import { HeroCarousel, type Slide } from "@/components/HeroCarousel";
 import { CategoryGlyph } from "@/components/CategoryGlyph";
 import { ProductCard } from "@/components/ProductCard";
-import { IconArrow } from "@/components/icons";
+import { IconArrow, IconCart, IconChat, IconClock, IconStar, IconTruck, IconUser } from "@/components/icons";
+import { AccessoryScene } from "@/components/AccessoryScene";
+import { ExplodedPhone } from "@/components/ExplodedPhone";
+import { CountUp } from "@/components/CountUp";
 import { currentCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -37,7 +40,7 @@ export default async function Home() {
   return (
     <>
       {/* 1. Abertura: uma frase, uma ação. */}
-      <section className={`hero2${slides.length ? " has-media" : ""}`}>
+      <section className={`hero2 grid-dark${slides.length ? " has-media" : ""}`}>
         {slides.length ? <HeroCarousel slides={slides} /> : <div className="aurora" aria-hidden><i /><i /><i /></div>}
         <div className="container hero2-inner">
           <p className="hero2-kicker fade-up">Atacado para lojistas · Desde {s.foundedYear}</p>
@@ -63,28 +66,28 @@ export default async function Home() {
         )}
       </section>
 
-      {/* 2. Dois departamentos, com foto quando houver. */}
-      <section className="section" id="departamentos">
+      {/* 2. Dois departamentos: cenas animadas no lugar de texto (foto real substitui, se enviada). */}
+      <section className="section grid-bg" id="departamentos">
         <div className="container">
           <h2 className="title-xl reveal">Dois departamentos.<br /><span className="soft">Um só padrão.</span></h2>
           <div className="tiles">
-            <Link href={go("/catalogo?dep=acessorios")} className={`tile reveal${s.deptImageAcessorios ? " photo" : ""}`}>
+            <Link href={go("/catalogo?dep=acessorios")} className={`tile tile-scene reveal${s.deptImageAcessorios ? " photo" : ""}`}>
               {s.deptImageAcessorios && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.deptImageAcessorios} alt="" loading="lazy" />}
               <div className="tile-text">
                 <h3>Acessórios</h3>
-                <p>Capas premium, películas, carregadores e cabos. Linha Apple é o nosso forte.</p>
+                <ul className="tile-chips"><li>Capas</li><li>Películas</li><li>Carregadores</li><li>Cabos</li></ul>
                 <span className="tile-go">Explorar <IconArrow size={16} /></span>
               </div>
-              {!s.deptImageAcessorios && <CategoryGlyph slug="capas" className="tile-glyph" />}
+              {!s.deptImageAcessorios && <AccessoryScene />}
             </Link>
-            <Link href={go("/catalogo?dep=pecas")} className={`tile dark reveal d1${s.deptImagePecas ? " photo" : ""}`}>
+            <Link href={go("/catalogo?dep=pecas")} className={`tile tile-scene dark reveal d1${s.deptImagePecas ? " photo" : ""}`}>
               {s.deptImagePecas && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.deptImagePecas} alt="" loading="lazy" />}
               <div className="tile-text">
                 <h3>Peças e ferramentas</h3>
-                <p>Telas, baterias, conectores e equipamentos para a sua assistência técnica.</p>
+                <ul className="tile-chips"><li>Telas</li><li>Baterias</li><li>Placas</li><li>Ferramentas</li></ul>
                 <span className="tile-go">Explorar <IconArrow size={16} /></span>
               </div>
-              {!s.deptImagePecas && <CategoryGlyph slug="telas" className="tile-glyph" />}
+              {!s.deptImagePecas && <ExplodedPhone />}
             </Link>
           </div>
         </div>
@@ -134,21 +137,21 @@ export default async function Home() {
       <section className="section proof" id="sobre">
         <div className="container">
           <div className="proof-grid">
-            <div className="reveal"><b>{years} anos</b><span>de balcão em Mossoró, desde {s.foundedYear}.</span></div>
-            <div className="reveal d1"><b>Brasil inteiro</b><span>Enviamos para todos os estados.</span></div>
-            <div className="reveal d2"><b>Linha Apple</b><span>Nossa especialidade, com curadoria de verdade.</span></div>
+            <div className="reveal"><i className="proof-ico"><IconClock size={26} /></i><b><CountUp to={years} /> anos</b><span>de balcão em Mossoró</span></div>
+            <div className="reveal d1"><i className="proof-ico"><IconTruck size={26} /></i><b>Brasil inteiro</b><span>enviamos para todos os estados</span></div>
+            <div className="reveal d2"><i className="proof-ico"><IconStar size={26} /></i><b>Linha Apple</b><span>nossa especialidade</span></div>
           </div>
         </div>
       </section>
 
       {/* 6. Como comprar, em três passos curtos. */}
-      <section className="section" id="como-funciona">
+      <section className="section grid-bg" id="como-funciona">
         <div className="container">
           <h2 className="title-xl reveal" style={{ textAlign: "center" }}>Simples assim.</h2>
           <ol className="steps2">
-            <li className="reveal"><span>1</span><h3>Cadastre sua loja</h3><p>Nossa equipe confere e libera o seu acesso.</p></li>
-            <li className="reveal d1"><span>2</span><h3>Monte o pedido</h3><p>Preço de atacado e estoque real.</p></li>
-            <li className="reveal d2"><span>3</span><h3>Finalize no WhatsApp</h3><p>Pagamento e entrega com o nosso time.</p></li>
+            <li className="reveal"><span className="step-ico"><IconUser size={26} /></span><small>1</small><h3>Cadastre sua loja</h3></li>
+            <li className="reveal d1"><span className="step-ico"><IconCart size={26} /></span><small>2</small><h3>Monte o pedido</h3></li>
+            <li className="reveal d2"><span className="step-ico wa"><IconChat size={26} /></span><small>3</small><h3>Finalize no WhatsApp</h3></li>
           </ol>
         </div>
       </section>
@@ -156,6 +159,8 @@ export default async function Home() {
       {!approved && (
         <section className="cta-band">
           <div className="container reveal">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="mascot"><img src="/mascote.webp" alt="Mascote da Baiana Celular" width={112} height={112} loading="lazy" /><i aria-hidden>👋</i></span>
             <h2>Sua loja merece um fornecedor à altura.</h2>
             <Link href="/cadastro" className="btn btn-light btn-lg">Fazer meu cadastro</Link>
           </div>
