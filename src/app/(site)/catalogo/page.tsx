@@ -5,7 +5,7 @@ import { IconGrid, IconList, IconSearch } from "@/components/icons";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { searchProductIds } from "@/lib/catalog";
 import { toCard, toQuickRows } from "@/lib/catalog-view";
-import { customerProductSelect } from "@/lib/customer-data";
+import { customerProductSelect, sortVariantsNatural } from "@/lib/customer-data";
 import { db } from "@/lib/db";
 import { DEPT_LABEL, DEPT_SLUG, deptFromSlug } from "@/lib/labels";
 
@@ -35,7 +35,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
     pageSize: quick ? 60 : 24,
   });
   const rows = await db.product.findMany({ where: { id: { in: ids } }, select: customerProductSelect });
-  const products = ids.map((id) => rows.find((r) => r.id === id)!).filter(Boolean);
+  const products = ids.map((id) => rows.find((r) => r.id === id)!).filter(Boolean).map(sortVariantsNatural);
   const brands = await db.product.findMany({ where: { status: "ACTIVE", brand: { not: null }, ...(department ? { department } : {}) }, distinct: ["brand"], select: { brand: true }, orderBy: { brand: "asc" } });
 
   const qs = (patch: Partial<SP>) => {

@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireStaff } from "@/lib/auth";
 import { duplicateProductAction, productImageAction, saveProductAction, uploadProductImagesAction } from "@/lib/admin-product-actions";
 import { db } from "@/lib/db";
+import { sortVariantsNatural } from "@/lib/customer-data";
 
 const money = (d: { toString(): string } | null | undefined) => (d ? d.toString().replace(".", ",") : "");
 
@@ -19,6 +20,8 @@ export default async function EditarProduto({ params, searchParams }: { params: 
     include: { images: { orderBy: { sortOrder: "asc" } }, variants: { orderBy: [{ active: "desc" }, { model: "asc" }, { color: "asc" }], include: { priceTiers: { orderBy: { minQty: "asc" } } } } },
   });
   if (!p) notFound();
+  sortVariantsNatural(p);
+  p.variants.sort((a, b) => Number(b.active) - Number(a.active));
   const categories = await db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, department: true, parentId: true } });
   const canEdit = me.perms.has("products.edit");
   const movements = await db.stockMovement.findMany({ where: { variant: { productId: id } }, orderBy: { createdAt: "desc" }, take: 15, include: { variant: { select: { sku: true } }, staff: { select: { name: true } } } });

@@ -4,7 +4,7 @@ import { Gallery } from "@/components/Gallery";
 import { QuickBuy } from "@/components/QuickBuy";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { toQuickRows } from "@/lib/catalog-view";
-import { customerProductSelect } from "@/lib/customer-data";
+import { customerProductSelect, sortVariantsNatural } from "@/lib/customer-data";
 import { db } from "@/lib/db";
 import { DEPT_LABEL, DEPT_SLUG } from "@/lib/labels";
 
@@ -15,6 +15,7 @@ export default async function Produto({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const p = await db.product.findFirst({ where: { slug, status: "ACTIVE" }, select: customerProductSelect });
   if (!p) notFound();
+  sortVariantsNatural(p);
   return (
     <div className="container" style={{ paddingTop: 24, paddingBottom: 72 }}>
       <nav className="small muted" style={{ marginBottom: 20 }}>
@@ -26,7 +27,7 @@ export default async function Produto({ params }: { params: Promise<{ slug: stri
         <div className="stack fade-up d1" style={{ ["--gap" as string]: "18px" }}>
           {p.brand && <div className="eyebrow">{p.brand}</div>}
           <h1 style={{ fontSize: "clamp(1.6rem,3vw,2.3rem)" }}>{p.name}</h1>
-          {p.compatibility.length > 0 && <p className="small"><span className="muted">Compatível com:</span> {p.compatibility.join(", ")}</p>}
+          {p.compatibility.length > 0 && (p.compatibility.length <= 6 ? <p className="small"><span className="muted">Compatível com:</span> {p.compatibility.join(", ")}</p> : <p className="small"><span className="muted">Compatível com</span> {p.compatibility.length} modelos (veja a lista abaixo)</p>)}
           {p.description && <p className="muted" style={{ whiteSpace: "pre-line" }}>{p.description}</p>}
           <div>
             <div className="label" style={{ marginBottom: 8 }}>Escolha modelos, cores e quantidades</div>

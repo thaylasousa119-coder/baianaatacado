@@ -654,3 +654,6 @@ html.show-intro .hero2 .fade-up.d3 { animation-delay: 1.51s; }
   .grid-dark::after, .acc-item, .acc-shadow, .acc-flow, .acc-leds circle, .acc-spark, .acc-bolt, .xp-stack, .xp-charge, .xp-pulse, .step-ico, .mascot, .mascot i, .steps2::before { animation: none !important; }
   .xp-layer { animation: none !important; transform: translateZ(calc(var(--z) * var(--k, 1))); }
 }
+
+/* Fotos de produto com fundo branco "somem" no cinza do cartão (sem quadrado branco). */
+.gallery-main img, .product-card .media img, .lb-slide img, .cart-thumb img, .quick-table img { mix-blend-mode: multiply; }

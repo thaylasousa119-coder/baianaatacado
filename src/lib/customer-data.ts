@@ -34,3 +34,10 @@ export const customerProductSelect = {
 } satisfies Prisma.ProductSelect;
 
 export type CustomerProduct = Prisma.ProductGetPayload<{ select: typeof customerProductSelect }>;
+
+const collator = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
+/** Ordena modelos de forma natural (iPhone 11, 11 Pro, 12... em vez de ordem alfabética pura). */
+export function sortVariantsNatural<T extends { variants: { model: string | null; color: string | null }[] }>(p: T): T {
+  p.variants.sort((a, b) => collator.compare(a.model ?? "", b.model ?? "") || collator.compare(a.color ?? "", b.color ?? ""));
+  return p;
+}
