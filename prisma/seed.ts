@@ -5,7 +5,7 @@
  */
 import { PrismaClient, type Department } from "@prisma/client";
 import { normalize } from "../src/lib/text";
-import { catalogoInicial } from "./catalogo-inicial";
+import { cabosKaidi, catalogoInicial } from "./catalogo-inicial";
 
 const db = new PrismaClient();
 const slug = (s: string) => normalize(s).replace(/\s+/g, "-");
@@ -65,6 +65,7 @@ async function main() {
   }
   console.log("Categorias prontas.");
   await catalogoInicial(db);
+  await cabosKaidi(db);
 
   if (process.env.SEED_DEMO === "1") {
     if (process.env.NODE_ENV === "production") throw new Error("Demonstração não pode ser criada em produção.");

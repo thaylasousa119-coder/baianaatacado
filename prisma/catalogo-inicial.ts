@@ -58,3 +58,48 @@ export async function catalogoInicial(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, MODELOS.length, "modelos");
 }
+
+/** Cabos Kaidi (planilha da Thay, 10/12/2026): 1 produto com 4 tipos, para o lojista pedir tudo numa página. */
+const CABOS: [string, string, string][] = [
+  ["USB-A para USB-C", "KAI-UA-UC", "6.00"],
+  ["USB-A para Lightning", "KAI-UA-LT", "6.00"],
+  ["USB-C para USB-C", "KAI-UC-UC", "7.50"],
+  ["USB-C para Lightning", "KAI-UC-LT", "7.50"],
+];
+
+export async function cabosKaidi(db: PrismaClient) {
+  const slug = "cabo-kaidi";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: CABOS.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cabos" } });
+  const name = "Cabo Kaidi";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Kaidi",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Cabo de recarga Kaidi, branco. Escolha o tipo na lista: USB-A ou USB-C na ponta da fonte; USB-C ou Lightning na ponta do aparelho.",
+        warranty: "30 dias",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "kaidi cabo carregador usb tipo c type-c lightning iphone", cat?.name, ...CABOS.flatMap((c) => [c[0], c[1]])].filter(Boolean).join(" ")),
+        images: {
+          create: [
+            { url: "/produtos/cabo-kaidi-c-lightning.webp", alt: "Cabo Kaidi USB-C para Lightning", sortOrder: 0, isMain: true },
+            { url: "/produtos/cabo-kaidi-usb-lightning.webp", alt: "Cabo Kaidi USB-A para Lightning", sortOrder: 1 },
+            { url: "/produtos/cabo-kaidi-c-c.webp", alt: "Cabo Kaidi USB-C para USB-C", sortOrder: 2 },
+          ],
+        },
+      },
+    });
+    for (const [model, sku, cost] of CABOS) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "12.00", stock: 20, minQty: 4 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 20, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, CABOS.length, "tipos");
+}
