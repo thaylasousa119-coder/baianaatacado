@@ -121,10 +121,34 @@ const PELICULAS: [string, string, string][] = [
 
 export async function peliculas3d(db: PrismaClient) {
   const slug = "pelicula-3d";
-  const ja = await db.product.findUnique({ where: { slug }, select: { id: true, name: true, status: true, showcase: true, createdAt: true, category: { select: { name: true } }, _count: { select: { images: true } }, variants: { select: { sku: true, model: true, wholesalePrice: true, stock: true, minQty: true, active: true } } } });
-  if (ja) { console.log("Película 3D já existe:", JSON.stringify(ja)); return; }
-  const skus = await db.variant.findMany({ where: { sku: { in: PELICULAS.map((c) => c[1]) } }, select: { sku: true, product: { select: { name: true } } } });
-  if (skus.length) { console.log("Película 3D: SKUs já usados:", JSON.stringify(skus)); return; }
+  const ja = await db.product.findUnique({ where: { slug }, select: { id: true, _count: { select: { images: true } } } });
+  if (ja) {
+    // Já existe uma "Película 3D" criada no painel: só ACRESCENTA os modelos que faltam (pelo SKU),
+    // sem mexer nos que já estão lá. Coloca a foto se o produto não tiver nenhuma.
+    const usados = new Set((await db.variant.findMany({ where: { sku: { in: PELICULAS.map((c) => c[1]) } }, select: { sku: true } })).map((v) => v.sku));
+    const faltam = PELICULAS.filter((c) => !usados.has(c[1]));
+    if (!faltam.length && ja._count.images) return;
+    await db.$transaction(async (tx) => {
+      if (!ja._count.images) await tx.productImage.create({ data: { productId: ja.id, url: "/produtos/pelicula-3d.webp", alt: "Películas 3D empilhadas (foto ilustrativa)", sortOrder: 0, isMain: true } });
+      for (const [model, sku, cost] of faltam) {
+        const v = await tx.variant.create({ data: { productId: ja.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock: 10, minQty: 4 } });
+        await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+      }
+      const p = await tx.product.findUniqueOrThrow({ where: { id: ja.id }, include: { variants: true, category: true } });
+      const compat = [...new Set([...p.compatibility, ...faltam.map((c) => c[0])])];
+      await tx.product.update({
+        where: { id: ja.id },
+        data: {
+          showcase: true,
+          compatibility: compat,
+          searchText: normalize([p.name, "pelicula vidro 3d tela iphone samsung galaxy xiaomi redmi", p.category?.name, ...compat, ...p.variants.flatMap((v) => [v.sku, v.model])].filter(Boolean).join(" ")),
+        },
+      });
+    });
+    console.log("Película 3D: acrescentados", faltam.length, "modelos ao produto existente");
+    return;
+  }
+  if (await db.variant.count({ where: { sku: { in: PELICULAS.map((c) => c[1]) } } })) return;
   const cat = (await db.category.findUnique({ where: { slug: "pelicula-3d" } })) ?? (await db.category.findUnique({ where: { slug: "peliculas" } }));
   const name = "Película 3D";
   const compat = PELICULAS.map((c) => c[0]);
