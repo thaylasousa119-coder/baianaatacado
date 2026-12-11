@@ -121,7 +121,7 @@ const PELICULAS: [string, string, string][] = [
 
 export async function peliculas3d(db: PrismaClient) {
   const slug = "pelicula-3d";
-  const ja = await db.product.findUnique({ where: { slug }, select: { id: true, name: true, status: true, showcase: true } });
+  const ja = await db.product.findUnique({ where: { slug }, select: { id: true, name: true, status: true, showcase: true, createdAt: true, category: { select: { name: true } }, _count: { select: { images: true } }, variants: { select: { sku: true, model: true, wholesalePrice: true, stock: true, minQty: true, active: true } } } });
   if (ja) { console.log("Película 3D já existe:", JSON.stringify(ja)); return; }
   const skus = await db.variant.findMany({ where: { sku: { in: PELICULAS.map((c) => c[1]) } }, select: { sku: true, product: { select: { name: true } } } });
   if (skus.length) { console.log("Película 3D: SKUs já usados:", JSON.stringify(skus)); return; }
