@@ -1,0 +1,35 @@
+# Uso na VPS:  cp .env.production.example .env.production  (preencha)  &&  docker compose up -d --build
+# O app fica em 127.0.0.1:3100; o Nginx da VPS faz o HTTPS e encaminha o domínio para ele.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: baiana
+      POSTGRES_USER: baiana
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env.production}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U baiana -d baiana"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgresql://baiana:${POSTGRES_PASSWORD}@db:5432/baiana?schema=public
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "127.0.0.1:3100:3000"
+
+volumes:
+  db:
+  uploads:
