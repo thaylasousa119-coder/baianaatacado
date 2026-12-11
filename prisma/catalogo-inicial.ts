@@ -103,3 +103,49 @@ export async function cabosKaidi(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, CABOS.length, "tipos");
 }
+
+/** Películas 3D (lista da Thay, 11/12/2026): 1 produto com 11 modelos, R$ 5,00 cada, 10 un., mínimo 4. */
+const PELICULAS: [string, string, string][] = [
+  ["iPhone 12 / 12 Pro", "P3D-IP12", "0.60"],
+  ["iPhone 12 Pro Max", "P3D-IP12PM", "0.60"],
+  ["iPhone 15 / 15 Pro", "P3D-IP15", "0.60"],
+  ["iPhone 17", "P3D-IP17", "0.60"],
+  ["iPhone 17 Pro Max / 18 Pro Max", "P3D-IP17PM", "0.60"],
+  ["Redmi Note 12", "P3D-RN12", "1.30"],
+  ["Redmi 13C", "P3D-R13C", "1.30"],
+  ["Samsung A16 / A17", "P3D-SA16", "0.60"],
+  ["Samsung A20 / A30", "P3D-SA20", "0.60"],
+  ["Samsung A27", "P3D-SA27", "1.30"],
+  ["Samsung A37", "P3D-SA37", "0.60"],
+];
+
+export async function peliculas3d(db: PrismaClient) {
+  const slug = "pelicula-3d";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: PELICULAS.map((c) => c[1]) } } })) return;
+  const cat = (await db.category.findUnique({ where: { slug: "pelicula-3d" } })) ?? (await db.category.findUnique({ where: { slug: "peliculas" } }));
+  const name = "Película 3D";
+  const compat = PELICULAS.map((c) => c[0]);
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Película de vidro 3D com borda preta, cobre a tela toda. Foto ilustrativa: a mesma imagem vale para todos os modelos. Escolha o modelo na lista.",
+        compatibility: compat,
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "pelicula vidro 3d tela iphone samsung galaxy xiaomi redmi", cat?.name, ...compat, ...PELICULAS.map((c) => c[1])].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/pelicula-3d.webp", alt: "Películas 3D empilhadas (foto ilustrativa)", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku, cost] of PELICULAS) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock: 10, minQty: 4 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, PELICULAS.length, "modelos");
+}
