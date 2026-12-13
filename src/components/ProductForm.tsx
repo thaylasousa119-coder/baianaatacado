@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ColorPicker } from "./ColorPicker";
 import { SubmitButton } from "./SubmitButton";
 
 export type VariantInput = {
@@ -22,7 +23,7 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
   const setV = (i: number, patch: Partial<VariantInput>) => setVs((a) => a.map((v, j) => (j === i ? { ...v, ...patch } : v)));
 
   // Gera variações a partir de listas de modelos e cores (ex.: 5 modelos × 3 cores = 15 SKUs).
-  const [gen, setGen] = useState({ models: "", colors: "", prefix: "", price: "" });
+  const [gen, setGen] = useState({ models: "", colors: "", prefix: "", price: "", stock: "", minQty: "" });
   function generate() {
     const models = gen.models.split(",").map((s) => s.trim()).filter(Boolean);
     const colors = gen.colors.split(",").map((s) => s.trim()).filter(Boolean);
@@ -30,7 +31,7 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
     const cs = colors.length ? colors : [""];
     const clean = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 12);
     const out: VariantInput[] = [];
-    for (const m of ms) for (const c of cs) out.push({ ...emptyVariant(), model: m, color: c, wholesalePrice: gen.price, sku: [gen.prefix || "SKU", clean(m), clean(c)].filter(Boolean).join("-") });
+    for (const m of ms) for (const c of cs) out.push({ ...emptyVariant(), model: m, color: c, wholesalePrice: gen.price, stock: Math.max(0, Number(gen.stock) || 0), minQty: Math.max(1, Number(gen.minQty) || 1), sku: [gen.prefix || "SKU", clean(m), clean(c)].filter(Boolean).join("-") });
     setVs((a) => [...a.filter((v) => v.sku || v.id), ...out]);
   }
 
@@ -61,14 +62,14 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
       <section className="card flat stack" style={{ ["--gap" as string]: "14px" }}>
         <div className="row between"><h3>Variações, preços e estoque</h3><span className="tiny muted">Cada linha é um SKU (modelo + cor).</span></div>
         {!canPrice && <div className="alert info small">Você pode editar estoque e dados, mas não preços.</div>}
-        <details className="card flat" style={{ background: "var(--paper)" }}>
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>Gerar várias variações de uma vez</summary>
+        <details className="card flat" style={{ background: "var(--paper)" }} open={!initial.variants.length || undefined}>
+          <summary style={{ cursor: "pointer", fontWeight: 600 }}>Gerar variações de uma vez (modelos × cores da paleta)</summary>
           <div className="form-grid two" style={{ marginTop: 12 }}>
             <div className="field"><label>Modelos</label><input className="input" value={gen.models} onChange={(e) => setGen({ ...gen, models: e.target.value })} placeholder="iPhone 15, iPhone 15 Pro, iPhone 16" /></div>
             <div className="field"><label>Cores</label><input className="input" value={gen.colors} onChange={(e) => setGen({ ...gen, colors: e.target.value })} placeholder="Preto, Transparente, Rosa" /></div>
             {library.length > 0 && (
               <div className="field span-2">
-                <label>Ou toque nas cores da biblioteca</label>
+                <label>Toque nas cores da paleta ({gen.colors.split(",").filter((x) => x.trim()).length} escolhidas)</label>
                 <div className="lib-swatches">
                   {library.map((c) => {
                     const list = gen.colors.split(",").map((x) => x.trim()).filter(Boolean);
@@ -84,6 +85,8 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
               </div>
             )}
             <div className="field"><label>Prefixo do SKU</label><input className="input" value={gen.prefix} onChange={(e) => setGen({ ...gen, prefix: e.target.value.toUpperCase() })} placeholder="CASE-MAG" /></div>
+            <div className="field"><label>Estoque de cada uma</label><input className="input" value={gen.stock} onChange={(e) => setGen({ ...gen, stock: e.target.value.replace(/\D/g, "") })} inputMode="numeric" placeholder="10" /></div>
+            <div className="field"><label>Qtd. mínima por pedido</label><input className="input" value={gen.minQty} onChange={(e) => setGen({ ...gen, minQty: e.target.value.replace(/\D/g, "") })} inputMode="numeric" placeholder="1" /></div>
             {canPrice && <div className="field"><label>Preço de atacado</label><input className="input" value={gen.price} onChange={(e) => setGen({ ...gen, price: e.target.value })} placeholder="18,90" /></div>}
           </div>
           <button type="button" className="btn btn-dark btn-sm" style={{ marginTop: 12 }} onClick={generate}>Gerar variações</button>
@@ -92,7 +95,7 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
           <div key={v.id ?? `n${i}`} className="variant-row" style={!v.active ? { opacity: 0.55 } : undefined}>
             <div className="field"><label>SKU</label><input className="input" value={v.sku} onChange={(e) => setV(i, { sku: e.target.value.toUpperCase() })} required /></div>
             <div className="field"><label>Modelo</label><input className="input" value={v.model} onChange={(e) => setV(i, { model: e.target.value })} /></div>
-            <div className="field"><label>Cor</label><input className="input" list="lib-colors" value={v.color} onChange={(e) => setV(i, { color: e.target.value })} /></div>
+            <div className="field"><label>Cor</label>{library.length ? <ColorPicker value={v.color} library={library} onChange={(c) => setV(i, { color: c })} /> : <input className="input" value={v.color} onChange={(e) => setV(i, { color: e.target.value })} />}</div>
             <div className="field"><label>Atacado R$</label><input className="input" value={v.wholesalePrice} onChange={(e) => setV(i, { wholesalePrice: e.target.value })} disabled={!canPrice} inputMode="decimal" /></div>
             <div className="field"><label>Promo R$</label><input className="input" value={v.promoPrice} onChange={(e) => setV(i, { promoPrice: e.target.value })} disabled={!canPrice} inputMode="decimal" /></div>
             {canCost ? <div className="field"><label>Custo R$</label><input className="input" value={v.costPrice} onChange={(e) => setV(i, { costPrice: e.target.value })} inputMode="decimal" /></div> : <div />}
@@ -114,7 +117,7 @@ export function ProductForm({ initial, categories, action, canPrice, canCost, li
           </div>
         ))}
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setVs((a) => [...a, emptyVariant()])}>+ Adicionar variação</button>
-        <datalist id="lib-colors">{library.map((c) => <option key={c.name} value={c.name} />)}</datalist>
+        
       </section>
       <SubmitButton pendingText="Salvando…">Salvar produto</SubmitButton>
     </form>

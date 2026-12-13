@@ -8,6 +8,7 @@ export default async function NovoProduto({ searchParams }: { searchParams: Prom
   const me = await requireStaff("products.edit");
   const sp = await searchParams;
   const categories = await db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, department: true, parentId: true } });
+  const library = await db.color.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true, hex: true, family: true } });
   return (
     <div style={{ maxWidth: 1100 }}>
       <div className="admin-head"><h1>Novo produto</h1></div>
@@ -18,6 +19,7 @@ export default async function NovoProduto({ searchParams }: { searchParams: Prom
         categories={categories}
         canPrice={me.perms.has("products.prices")}
         canCost={me.perms.has("products.cost")}
+        library={library}
         initial={{ name: "", department: sp.dep === "PECAS" ? "PECAS" : "ACESSORIOS", status: "DRAFT", brand: "", categoryId: "", description: "", specs: "", warranty: "", compatibility: "", featured: false, isNew: false, showcase: false, variants: [] }}
       />
     </div>
