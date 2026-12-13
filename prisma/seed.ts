@@ -5,7 +5,7 @@
  */
 import { PrismaClient, type Department } from "@prisma/client";
 import { normalize } from "../src/lib/text";
-import { cabosKaidi, catalogoInicial, peliculas3d, peliculas3dSamsung } from "./catalogo-inicial";
+import { cabosKaidi, catalogoInicial, peliculas3d, peliculas3dOutrasMarcas, peliculas3dSamsung } from "./catalogo-inicial";
 
 const db = new PrismaClient();
 const slug = (s: string) => normalize(s).replace(/\s+/g, "-");
@@ -68,6 +68,7 @@ async function main() {
   await cabosKaidi(db);
   await peliculas3d(db);
   await peliculas3dSamsung(db);
+  await peliculas3dOutrasMarcas(db);
 
   if (process.env.SEED_DEMO === "1") {
     if (process.env.NODE_ENV === "production") throw new Error("Demonstração não pode ser criada em produção.");
