@@ -499,3 +499,54 @@ export async function peliculas3dOutrasMarcas(db: PrismaClient) {
   await pelicula3dMarca(db, "Realme", REALME_3D);
   await pelicula3dMarca(db, "Asus", ASUS_3D);
 }
+
+// Películas de cerâmica 9D Huang (relatório da loja de 12/12/2026). [modelo, sku, custo, estoque]
+const CERAMICA_PRIVACIDADE: [string, string, number, number][] = [
+  ["iPhone XR / 11", "CER-5632333", 3.5, 4],
+  ["iPhone 12 / 12 Pro", "CER-5628803", 3.5, 5],
+  ["iPhone 13 Pro Max", "CER-5628825", 3.75, 16],
+  ["iPhone 15 / 15 Pro", "CER-10945530", 4.5, 12],
+];
+const CERAMICA_9D: [string, string, number, number][] = [
+  ["iPhone 14 Pro Max", "CER-12459713", 3.5, 8],
+  ["iPhone 17 Pro Max", "CER-12960757", 3.0, 24],
+  ["Moto E15", "CER-10781474", 4.5, 3],
+  ["Redmi Note 12 / Poco X5", "CER-12459738", 3.5, 8],
+];
+
+async function peliculaCeramica(db: PrismaClient, o: { slug: string; name: string; brand: string; description: string; image: string; alt: string; price: string; extra: string; rows: [string, string, number, number][] }) {
+  if (await db.product.findUnique({ where: { slug: o.slug } })) return;
+  const usados = (await db.variant.findMany({ where: { sku: { in: o.rows.map((c) => c[1]) } }, select: { sku: true } })).map((v) => v.sku);
+  if (usados.length) { console.log(`${o.name}: SKUs já usados`, usados.join(",")); return; }
+  const cat = (await db.category.findUnique({ where: { slug: "pelicula-ceramica" } })) ?? (await db.category.findUnique({ where: { slug: "peliculas" } }));
+  const compat = o.rows.map((r) => r[0]);
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name: o.name, slug: o.slug, brand: o.brand, department: "ACESSORIOS", categoryId: cat?.id ?? null,
+        description: o.description, status: "ACTIVE", isNew: true, showcase: true, compatibility: compat,
+        searchText: normalize([o.name, o.brand, "pelicula ceramica 9d huang vidro tela", o.extra, cat?.name, ...compat, ...o.rows.map((r) => r[1])].filter(Boolean).join(" ")),
+        images: { create: [{ url: o.image, alt: o.alt, sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku, cost, stock] of o.rows) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: o.price, stock, minQty: Math.max(1, Math.min(4, stock)) } });
+      if (stock) await tx.stockMovement.create({ data: { variantId: v.id, delta: stock, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", o.name, o.rows.length, "modelos");
+}
+
+/** Cerâmica 9D Huang (13/12): privacidade a R$ 9,99 (pedido da Thay) e a comum no mesmo preço. */
+export async function peliculasCeramica(db: PrismaClient) {
+  await peliculaCeramica(db, {
+    slug: "pelicula-ceramica-privacidade", name: "Película Cerâmica 9D Privacidade", brand: "Huang", price: "9.99",
+    description: "Película de cerâmica 9D fosca com privacidade: quem está do lado não vê a tela. Flexível, não estilhaça, borda preta. Escolha o modelo na lista.",
+    image: "/produtos/pelicula-ceramica-privacidade.webp", alt: "Película cerâmica 9D Huang Privacidade", extra: "privacidade fosca antiespiao anti espiao", rows: CERAMICA_PRIVACIDADE,
+  });
+  await peliculaCeramica(db, {
+    slug: "pelicula-ceramica-9d", name: "Película Cerâmica 9D", brand: "Huang", price: "9.99",
+    description: "Película de cerâmica 9D com borda preta. Flexível, não estilhaça. Foto ilustrativa: escolha o modelo na lista.",
+    image: "/produtos/pelicula-ceramica-9d.webp", alt: "Películas cerâmica 9D Huang (foto ilustrativa)", extra: "", rows: CERAMICA_9D,
+  });
+}
