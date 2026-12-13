@@ -10,6 +10,7 @@ export type CardProduct = {
   brand: string | null;
   images: string[];
   isNew?: boolean;
+  colors?: { shown: { name: string; hex: string }[]; total: number };
   /** Só preenchido para lojista aprovado. */
   price?: { from: number; original?: number | null; promo: boolean; variants: number } | null;
 };
@@ -27,6 +28,12 @@ export function ProductCard({ p, href }: { p: CardProduct; href?: string }) {
     <div className="body">
       {p.brand && <span className="brand">{p.brand}</span>}
       <span className="name">{p.name}</span>
+      {p.colors && (
+        <span className="card-swatches" title={p.colors.shown.map((c) => c.name).join(", ")}>
+          {p.colors.shown.map((c) => <i key={c.name} style={{ background: c.hex }} />)}
+          {p.colors.total > p.colors.shown.length && <em>+{p.colors.total - p.colors.shown.length} cores</em>}
+        </span>
+      )}
       {p.price && (
         <span className="price">
           {p.price.original ? <s>{brl(p.price.original)}</s> : null}

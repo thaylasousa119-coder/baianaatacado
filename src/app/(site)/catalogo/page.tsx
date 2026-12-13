@@ -5,6 +5,7 @@ import { IconGrid, IconList, IconSearch } from "@/components/icons";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { searchProductIds } from "@/lib/catalog";
 import { toCard, toQuickRows } from "@/lib/catalog-view";
+import { colorMap } from "@/lib/colors";
 import { customerProductSelect, sortVariantsNatural } from "@/lib/customer-data";
 import { db } from "@/lib/db";
 import { DEPT_LABEL, DEPT_SLUG, deptFromSlug } from "@/lib/labels";
@@ -36,6 +37,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
   });
   const rows = await db.product.findMany({ where: { id: { in: ids } }, select: customerProductSelect });
   const products = ids.map((id) => rows.find((r) => r.id === id)!).filter(Boolean).map(sortVariantsNatural);
+  const colors = await colorMap(products.flatMap((p) => p.variants.map((v) => v.color)));
   const brands = await db.product.findMany({ where: { status: "ACTIVE", brand: { not: null }, ...(department ? { department } : {}) }, distinct: ["brand"], select: { brand: true }, orderBy: { brand: "asc" } });
 
   const qs = (patch: Partial<SP>) => {
@@ -116,7 +118,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
             <QuickBuy rows={products.flatMap(toQuickRows)} />
           ) : (
             <div className="catalog-grid">
-              {products.map((p) => <ProductCard key={p.id} p={toCard(p)} href={`/produto/${p.slug}`} />)}
+              {products.map((p) => <ProductCard key={p.id} p={toCard(p, colors)} href={`/produto/${p.slug}`} />)}
             </div>
           )}
 

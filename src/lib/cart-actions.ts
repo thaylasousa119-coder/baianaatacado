@@ -26,6 +26,48 @@ async function upsertLine(customerId: string, variantId: string, qty: number, mo
   return null;
 }
 
+/**
+ * Compra em grade: confere TODAS as linhas no servidor (produto ativo, estoque, mínimo) antes de gravar.
+ * Se alguma falhar, nada é adicionado e o lojista vê o que corrigir.
+ */
+export async function addGradeToCart(items: { variantId: string; qty: number }[]): Promise<CartResult & { errors?: Record<string, string> }> {
+  const c = await requireApprovedCustomer();
+  if (!Array.isArray(items)) return { ok: false, message: "Pedido inválido." };
+  const merged = new Map<string, number>();
+  for (const i of items.slice(0, 2000)) {
+    if (typeof i?.variantId !== "string" || !Number.isInteger(i.qty) || i.qty <= 0 || i.qty > MAX_QTY) return { ok: false, message: "Quantidade inválida." };
+    merged.set(i.variantId, (merged.get(i.variantId) ?? 0) + i.qty);
+  }
+  if (!merged.size) return { ok: false, message: "Escolha as quantidades." };
+  const ids = [...merged.keys()];
+  const res = await db.$transaction(async (tx) => {
+    const vs = await tx.variant.findMany({ where: { id: { in: ids } }, select: { id: true, active: true, minQty: true, stock: true, model: true, color: true, product: { select: { status: true } } } });
+    const cart = await tx.cartItem.findMany({ where: { customerId: c.id, variantId: { in: ids } }, select: { variantId: true, quantity: true } });
+    const errors: Record<string, string> = {};
+    for (const id of ids) {
+      const v = vs.find((x) => x.id === id);
+      const label = [v?.model, v?.color].filter(Boolean).join(" ") || "Item";
+      const total = (cart.find((x) => x.variantId === id)?.quantity ?? 0) + merged.get(id)!;
+      if (!v || !v.active || v.product.status !== "ACTIVE") errors[id] = `${label}: indisponível.`;
+      else if (merged.get(id)! < v.minQty) errors[id] = `${label}: mínimo de ${v.minQty} un.`;
+      else if (total > v.stock) errors[id] = `${label}: só ${v.stock} em estoque${total > merged.get(id)! ? " (somando o que já está no carrinho)" : ""}.`;
+    }
+    if (Object.keys(errors).length) return { errors };
+    for (const id of ids) {
+      await tx.cartItem.upsert({
+        where: { customerId_variantId: { customerId: c.id, variantId: id } },
+        create: { customerId: c.id, variantId: id, quantity: merged.get(id)! },
+        update: { quantity: { increment: merged.get(id)! } },
+      });
+    }
+    return { errors: null };
+  });
+  if (res.errors) return { ok: false, message: "Nada foi adicionado. Corrija: " + Object.values(res.errors).join(" "), errors: res.errors };
+  revalidatePath("/", "layout");
+  const units = [...merged.values()].reduce((a, b) => a + b, 0);
+  return { ok: true, added: merged.size, message: `${units} un. em ${merged.size} ${merged.size === 1 ? "item" : "itens"} adicionadas ao carrinho.` };
+}
+
 /** Adiciona vários itens de uma vez (compra rápida). items = [{variantId, qty}] */
 export async function addManyToCart(items: { variantId: string; qty: number }[]): Promise<CartResult> {
   const c = await requireApprovedCustomer();

@@ -179,7 +179,8 @@ export async function duplicateProductAction(fd: FormData) {
 export async function uploadProductImagesAction(fd: FormData) {
   const me = await requireStaff("products.edit");
   const id = String(fd.get("id"));
-  const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 20);
+  const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 40);
+  const color = String(fd.get("color") ?? "").trim().slice(0, 40) || null;
   if (!files.length) redirect(`/painel/produtos/${id}?erro=${encodeURIComponent("Selecione ao menos uma foto.")}`);
   const count = await db.productImage.count({ where: { productId: id } });
   const errors: string[] = [];
@@ -188,7 +189,7 @@ export async function uploadProductImagesAction(fd: FormData) {
     try {
       const up = await saveUpload(f, { uploadedById: me.id });
       if (await db.productImage.findFirst({ where: { productId: id, url: up.url } })) { errors.push(`${f.name}: já está neste produto`); continue; }
-      await db.productImage.create({ data: { productId: id, url: up.url, sortOrder: count + i, isMain: count + i === 0 } });
+      await db.productImage.create({ data: { productId: id, url: up.url, color, sortOrder: count + i, isMain: count + i === 0 } });
       i++;
     } catch (e) {
       errors.push(`${f.name}: ${e instanceof UploadError ? e.message : "falha no envio"}`);
@@ -214,6 +215,9 @@ export async function productImageAction(fd: FormData) {
       const first = await db.productImage.findFirst({ where: { productId: id }, orderBy: { sortOrder: "asc" } });
       if (first) await db.productImage.update({ where: { id: first.id }, data: { isMain: true } });
     }
+  } else if (op === "color") {
+    const color = String(fd.get("color") ?? "").trim().slice(0, 40) || null;
+    await db.productImage.update({ where: { id: imageId }, data: { color } });
   } else if (op === "left" || op === "right") {
     const all = await db.productImage.findMany({ where: { productId: id }, orderBy: { sortOrder: "asc" } });
     const idx = all.findIndex((a) => a.id === imageId);

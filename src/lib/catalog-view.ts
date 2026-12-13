@@ -3,7 +3,8 @@ import type { QuickRow } from "@/components/QuickBuy";
 import type { CustomerProduct } from "./customer-data";
 import { isOnPromo, unitPrice } from "./pricing";
 
-export function toCard(p: CustomerProduct): CardProduct {
+export function toCard(p: CustomerProduct, colors: Record<string, { hex: string }> = {}): CardProduct {
+  const names = [...new Set(p.variants.map((v) => v.color).filter((c): c is string => !!c))];
   const prices = p.variants.map((v) => ({ now: Number(unitPrice(v, [], 1)), base: Number(v.wholesalePrice), promo: isOnPromo(v) }));
   const min = prices.length ? prices.reduce((a, b) => (b.now < a.now ? b : a)) : null;
   return {
@@ -11,7 +12,8 @@ export function toCard(p: CustomerProduct): CardProduct {
     name: p.name,
     brand: p.brand,
     isNew: p.isNew,
-    images: p.images.map((i) => i.url),
+    images: p.images.filter((i) => !i.color).map((i) => i.url).concat(p.images.filter((i) => i.color).map((i) => i.url)),
+    colors: names.length ? { shown: names.slice(0, 5).map((n) => ({ name: n, hex: colors[n]?.hex ?? "#d0d4da" })), total: names.length } : undefined,
     price: min ? { from: min.now, original: min.promo ? min.base : null, promo: prices.some((x) => x.promo), variants: p.variants.length } : null,
   };
 }

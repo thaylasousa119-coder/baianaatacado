@@ -23,6 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/painel/lojistas", label: "Lojistas", icon: <IconUsers size={18} />, badge: pendingCustomers, show: has("customers.view") },
     { href: "/painel/produtos", label: "Produtos e estoque", icon: <IconTag size={18} />, show: has("products.view") },
     { href: "/painel/categorias", label: "Categorias", icon: <IconLayers size={18} />, show: has("catalog.categories") },
+    { href: "/painel/cores", label: "Cores", icon: <IconLayers size={18} />, show: has("products.edit") },
     { href: "/painel/banners", label: "Banners e campanhas", icon: <IconImage size={18} />, show: has("banners.manage") },
     { href: "/painel/equipe", label: "Equipe e acessos", icon: <IconShield size={18} />, show: has("staff.manage") },
     { href: "/painel/notificacoes", label: "Notificações", icon: <IconBell size={18} />, badge: unread, show: true },

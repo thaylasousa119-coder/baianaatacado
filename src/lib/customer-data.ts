@@ -29,7 +29,7 @@ export const customerProductSelect = {
   isNew: true,
   featured: true,
   category: { select: { id: true, name: true, slug: true } },
-  images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }], select: { url: true, alt: true } },
+  images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }], select: { url: true, alt: true, color: true } },
   variants: { where: { active: true }, orderBy: [{ model: "asc" }, { color: "asc" }], select: customerVariantSelect },
 } satisfies Prisma.ProductSelect;
 
