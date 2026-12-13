@@ -175,3 +175,109 @@ export async function peliculas3d(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, PELICULAS.length, "modelos");
 }
+
+/** Películas 3D Samsung (estoque do sistema da loja, 12/12/2026). SKU = "P3D-" + ID do produto no sistema da loja. */
+const SAMSUNG_3D: [string, string, string, number][] = [
+  ["Galaxy A01 Core", "P3D-5628993", "1.50", 5],
+  ["Galaxy A02", "P3D-5629009", "1.50", 21],
+  ["Galaxy A02s", "P3D-5629021", "1.50", 16],
+  ["Galaxy A04e", "P3D-5629061", "1.50", 17],
+  ["Galaxy A8 2018", "P3D-5629371", "1.50", 17],
+  ["Galaxy A10 / A10s", "P3D-5629095", "1.50", 28],
+  ["Galaxy A10s", "P3D-5629099", "1.50", 31],
+  ["Galaxy A11", "P3D-5629115", "1.50", 26],
+  ["Galaxy A20 / A30 / A50", "P3D-5629167", "1.33", 14],
+  ["Galaxy A22 / A31 / A32", "P3D-5629223", "1.50", 16],
+  ["Galaxy A24", "P3D-5629231", "1.50", 17],
+  ["Galaxy A30s", "P3D-7337050", "1.50", 1],
+  ["Galaxy A33 5G", "P3D-5629278", "1.50", 99],
+  ["Galaxy A35 / M35", "P3D-5629288", "1.50", 9],
+  ["Galaxy A36", "P3D-5629289", "1.50", 13],
+  ["Galaxy A51 / S20 FE", "P3D-5629310", "1.50", 46],
+  ["Galaxy A52 / A53 / S20 FE", "P3D-5629319", "1.50", 40],
+  ["Galaxy A53", "P3D-5629320", "1.50", 92],
+  ["Galaxy A54", "P3D-5629325", "1.50", 167],
+  ["Galaxy A55", "P3D-5629329", "1.50", 17],
+  ["Galaxy A70", "P3D-5629348", "1.50", 9],
+  ["Galaxy A80", "P3D-5629380", "1.50", 5],
+  ["Galaxy A33 4G / A33 5G", "P3D-5629283", "1.50", 161],
+  ["Galaxy A90", "P3D-5628987", "1.50", 1],
+  ["Galaxy J4 Plus", "P3D-5630885", "1.50", 32],
+  ["Galaxy J5 Prime", "P3D-5630908", "1.50", 57],
+  ["Galaxy J5 Pro", "P3D-5630923", "1.50", 5],
+  ["Galaxy J7", "P3D-5630961", "1.50", 4],
+  ["Galaxy J7 Prime", "P3D-5630977", "1.50", 2],
+  ["Galaxy J7 Pro", "P3D-5630995", "1.50", 5],
+  ["Galaxy J8", "P3D-5631007", "1.50", 27],
+  ["Galaxy M21s", "P3D-5631175", "1.50", 4],
+  ["Galaxy M31", "P3D-5631185", "1.50", 15],
+  ["Galaxy M32", "P3D-5631191", "1.50", 12],
+  ["Galaxy M34", "P3D-5631194", "1.50", 5],
+  ["Galaxy M51", "P3D-5631198", "1.50", 2],
+  ["Galaxy M52", "P3D-5631203", "1.50", 4],
+  ["Galaxy M53", "P3D-5631207", "1.50", 11],
+  ["Galaxy M54 / M62", "P3D-5631214", "1.50", 11],
+  ["Galaxy M62", "P3D-5631215", "1.50", 30],
+  ["Galaxy A07", "P3D-11810374", "1.22", 19],
+  ["Galaxy A37", "P3D-11810385", "1.22", 10],
+  ["Galaxy S25", "P3D-8663257", "1.50", 8],
+  ["Galaxy S8", "P3D-5632061", "1.50", 5],
+  ["Galaxy S8 Plus", "P3D-5632064", "1.50", 19],
+  ["Galaxy S9", "P3D-5632071", "1.50", 9],
+  ["Galaxy S10", "P3D-5631960", "1.50", 16],
+  ["Galaxy S10e", "P3D-5631962", "1.50", 6],
+  ["Galaxy S10 Lite", "P3D-5631965", "1.50", 16],
+  ["Galaxy S20", "P3D-5631989", "1.50", 27],
+  ["Galaxy S20 Ultra", "P3D-5632004", "1.50", 10],
+  ["Galaxy S21", "P3D-5632009", "1.50", 8],
+  ["Galaxy S21 Ultra", "P3D-5632016", "1.50", 18],
+  ["Galaxy S23 Ultra", "P3D-5632026", "1.50", 9],
+  ["Galaxy S24", "P3D-5632030", "1.50", 5],
+  ["Galaxy S24 Ultra", "P3D-5632033", "1.39", 13],
+  ["Galaxy S25 Ultra", "P3D-5632039", "1.50", 16],
+];
+
+/**
+ * Organiza as películas por marca (pedido da Thay, 13/12): 1 produto por marca, cada modelo é uma opção.
+ * Venda no atacado R$ 5,00 (o "Venda R$ 20,00" do relatório é o preço do varejo). Estoque e custo vêm do relatório.
+ * Os modelos Samsung que estavam na "PELICULA 3D" geral passam para este produto; os que repetem o relatório
+ * (A20/A30 e A37) são desativados para não aparecerem duas vezes.
+ */
+export async function peliculas3dSamsung(db: PrismaClient) {
+  const slug = "pelicula-3d-samsung";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  const usados = new Set((await db.variant.findMany({ where: { sku: { in: SAMSUNG_3D.map((c) => c[1]) } }, select: { sku: true } })).map((v) => v.sku));
+  if (usados.size) { console.log("Película 3D Samsung: SKUs já usados", [...usados].join(",")); return; }
+  const cat = (await db.category.findUnique({ where: { slug: "pelicula-3d" } })) ?? (await db.category.findUnique({ where: { slug: "peliculas" } }));
+  const name = "Película 3D Samsung";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name, slug, brand: "Samsung", department: "ACESSORIOS", categoryId: cat?.id ?? null,
+        description: "Película de vidro 3D com borda preta para celulares Samsung Galaxy. Foto ilustrativa: a mesma imagem vale para todos os modelos. Escolha o modelo na lista.",
+        status: "ACTIVE", isNew: true, showcase: true,
+        images: { create: [{ url: "/produtos/pelicula-3d.webp", alt: "Películas 3D empilhadas (foto ilustrativa)", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku, cost, stock] of SAMSUNG_3D) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock, minQty: Math.max(1, Math.min(4, stock)) } });
+      if (stock) await tx.stockMovement.create({ data: { variantId: v.id, delta: stock, reason: "INITIAL" } });
+    }
+    // Modelos Samsung que estavam na película 3D geral (lista de 11/12).
+    const nomes: Record<string, string> = { "P3D-SA16": "Galaxy A16 / A17", "P3D-SA27": "Galaxy A27", "P3D-SA20": "Galaxy A20 / A30", "P3D-SA37": "Galaxy A37" };
+    const antigos = await tx.variant.findMany({ where: { sku: { in: Object.keys(nomes) } }, select: { id: true, sku: true, productId: true } });
+    for (const v of antigos) {
+      const repetido = v.sku === "P3D-SA20" || v.sku === "P3D-SA37";
+      await tx.variant.update({ where: { id: v.id }, data: { productId: p.id, model: nomes[v.sku], ...(repetido ? { active: false } : {}) } });
+    }
+    for (const pid of new Set([p.id, ...antigos.map((a) => a.productId)])) {
+      const q = await tx.product.findUniqueOrThrow({ where: { id: pid }, include: { variants: { where: { active: true } }, category: true } });
+      const compat = q.variants.map((v) => v.model).filter((m): m is string => !!m);
+      await tx.product.update({
+        where: { id: pid },
+        data: { compatibility: compat, searchText: normalize([q.name, q.brand, "pelicula vidro 3d tela", q.category?.name, ...compat, ...q.variants.map((v) => v.sku)].filter(Boolean).join(" ")) },
+      });
+    }
+  });
+  console.log("Produto cadastrado:", name, SAMSUNG_3D.length, "modelos");
+}
