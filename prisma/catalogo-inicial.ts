@@ -879,3 +879,45 @@ export async function fotosCapasVeludo(db: PrismaClient) {
     console.log(`Fotos da ${p.slug}: ${fotos.length}, vitrine ligada`);
   }
 }
+
+/**
+ * Carregador H'Maston 30W USB-C (Thay, 15/12): 2 versões, 10 un. cada, custo R$ 14,50.
+ * 1 a 6 un. R$ 34,99; acima de 6 (7+) R$ 29,99. A foto é da versão com cabo Lightning.
+ */
+const HMASTON_PRECO_1_A_6 = "34.99";
+const HMASTON: [string, string][] = [
+  ["Fonte 30W + cabo USB-C para USB-C", "HMA-30W-CC"],
+  ["Fonte 30W + cabo USB-C para Lightning", "HMA-30W-CL"],
+];
+
+export async function carregadorHmaston(db: PrismaClient) {
+  const slug = "carregador-hmaston-30w-usb-c";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: HMASTON.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fontes-e-carregadores" } });
+  const name = "Carregador H'Maston 30W USB-C";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "H'Maston",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Fonte H'Maston USB-C de 30W com cabo. Escolha na lista o cabo: USB-C para USB-C (Android e iPhone 15 em diante) ou USB-C para Lightning (iPhone até o 14). A foto mostra a versão com cabo Lightning.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "hmaston h maston carregador fonte 30w usb-c tipo c type-c lightning iphone turbo", cat?.name, ...HMASTON.flat()].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/carregador-hmaston-30w-lightning.webp", alt: "Carregador H'Maston 30W USB-C com cabo Lightning e caixa", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku] of HMASTON) {
+      const v = await tx.variant.create({
+        data: { productId: p.id, sku, model, costPrice: "14.50", wholesalePrice: HMASTON_PRECO_1_A_6, stock: 10, minQty: 1, priceTiers: { create: [{ minQty: 7, price: "29.99" }] } },
+      });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, HMASTON.length, "versões");
+}
