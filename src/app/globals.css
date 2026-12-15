@@ -749,3 +749,5 @@ html.show-intro .hero2 .fade-up.d3 { animation-delay: 1.51s; }
 .cpick-opt:hover { background: var(--paper); }
 .cpick-opt.on { border-color: var(--blue); background: var(--blue-soft); }
 @media (min-width: 900px) { .variant-row { grid-template-columns: 1.1fr 1.3fr 1.4fr .9fr .9fr .9fr .8fr .8fr auto; } }
+.grade-tiers { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 12px; font-size: .84rem; color: var(--ink-2); }
+.grade-tiers span { background: var(--blue-soft); color: var(--royal); padding: 5px 10px; border-radius: 999px; }

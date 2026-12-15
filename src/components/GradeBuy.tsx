@@ -85,6 +85,8 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
 
   const prices = rows.map((r) => r.price);
   const pmin = Math.min(...prices), pmax = Math.max(...prices);
+  const tierKey = (r: QuickRow) => JSON.stringify(r.tiers);
+  const sharedTiers = rows.length && rows[0].tiers.length && rows.every((r) => tierKey(r) === tierKey(rows[0])) && pmin === pmax ? rows[0].tiers : null;
 
   function submit() {
     if (belowMin.length) { setMsg({ ok: false, text: `Alguns itens estão abaixo do mínimo: ${belowMin.map((r) => `${label(r)} (mín. ${r.minQty})`).join(", ")}.` }); return; }
@@ -107,6 +109,11 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
         <span className="muted small">Preço de atacado por unidade</span>
         <b>{pmin === pmax ? brl(pmin) : `${brl(pmin)} a ${brl(pmax)}`}</b>
       </div>
+      {sharedTiers && (
+        <div className="grade-tiers">
+          {sharedTiers.map((t) => <span key={t.minQty}><b>{brl(t.price)}</b> a partir de {t.minQty} un. do mesmo modelo</span>)}
+        </div>
+      )}
 
       {(models.length > 8 || distinctColors > 8) && (
         <div className="grade-filters">
@@ -136,7 +143,7 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
                 <div className="grade-row">
                   <div className="grade-label">
                     <b>{model}</b>
-                    <Hint r={r} q={qty[r.variantId] ?? 0} showPrice={pmin !== pmax} />
+                    <Hint r={r} q={qty[r.variantId] ?? 0} showPrice={pmin !== pmax} hideTiers={!!sharedTiers} />
                     {errors[r.variantId] && <span className="grade-err">{errors[r.variantId]}</span>}
                   </div>
                   <Stepper r={r} q={qty[r.variantId] ?? 0} onStep={step} onSet={setQ} />
@@ -169,7 +176,7 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
                         </button>
                         <div className="grade-label" onClick={() => r.color && setColor(r.color)}>
                           <b>{r.color || "Único"}</b>
-                          <Hint r={r} q={q} showPrice={pmin !== pmax} />
+                          <Hint r={r} q={q} showPrice={pmin !== pmax} hideTiers={!!sharedTiers} />
                           {errors[r.variantId] && <span className="grade-err">{errors[r.variantId]}</span>}
                         </div>
                         <Stepper r={r} q={q} onStep={step} onSet={setQ} />
@@ -222,14 +229,14 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
 
 function label(r: QuickRow) { return [r.model, r.color].filter(Boolean).join(" ") || "Item"; }
 
-function Hint({ r, q, showPrice }: { r: QuickRow; q: number; showPrice: boolean }) {
+function Hint({ r, q, showPrice, hideTiers }: { r: QuickRow; q: number; showPrice: boolean; hideTiers?: boolean }) {
   const p = priceFor(r, Math.max(q, 1));
   return (
     <span className="tiny muted grade-hint">
       {r.stock <= 0 ? <span className="badge bad">Esgotado</span> : r.stock < 10 ? <span style={{ color: "var(--warn)" }}>Últimas {r.stock}</span> : <span>{r.stock}{"\u00a0"}em estoque</span>}
       {r.minQty > 1 && <span> · mín.{"\u00a0"}{r.minQty}{"\u00a0"}un.</span>}
-      {showPrice && <span> · {brl(p)}</span>}
-      {r.tiers.length > 0 && <span style={{ color: "var(--blue)" }}> · {r.tiers.map((t) => `${t.minQty}+ ${brl(t.price)}`).join(" · ")}</span>}
+      {(showPrice || (q > 0 && p < r.price)) && <span> · {brl(p)}/un.</span>}
+      {r.tiers.length > 0 && !hideTiers && <span style={{ color: "var(--blue)" }}> · {r.tiers.map((t) => `${t.minQty}+ ${brl(t.price)}`).join(" · ")}</span>}
       {q > 0 && <span> · <b style={{ color: "var(--graphite)" }}>{brl(p * q)}</b></span>}
     </span>
   );
