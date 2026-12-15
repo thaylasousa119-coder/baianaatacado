@@ -856,3 +856,26 @@ export async function capasVeludo(db: PrismaClient) {
   await capaVeludoMarca(db, "LG", "cases-outras-marcas", VEL_LG);
   await capaVeludoMarca(db, "Realme", "cases-outras-marcas", VEL_REALME);
 }
+
+/**
+ * Fotos das capas de veludo (enviadas pela Thay em 15/12). Só age em produto sem nenhuma foto,
+ * para nunca mexer no que foi editado no painel. A foto 1 mostra um Samsung (câmera tripla):
+ * só é a principal na Samsung. Nas outras marcas a principal é a cartela de cores.
+ */
+export async function fotosCapasVeludo(db: PrismaClient) {
+  const FOTO = { url: "/produtos/capa-veludo-1.webp", alt: "Capas de veludo em várias cores (foto ilustrativa)" };
+  const CORES = { url: "/produtos/capa-veludo-cores.webp", alt: "Cartela de cores das capas de veludo" };
+  const produtos = await db.product.findMany({
+    where: { slug: { startsWith: "capa-veludo-" } },
+    select: { id: true, slug: true, _count: { select: { images: true } } },
+  });
+  for (const p of produtos) {
+    if (p._count.images) continue;
+    const fotos = p.slug === "capa-veludo-samsung" ? [FOTO, CORES] : [CORES];
+    await db.$transaction([
+      db.productImage.createMany({ data: fotos.map((f, i) => ({ productId: p.id, ...f, sortOrder: i, isMain: i === 0 })) }),
+      db.product.update({ where: { id: p.id }, data: { showcase: true } }),
+    ]);
+    console.log(`Fotos da ${p.slug}: ${fotos.length}, vitrine ligada`);
+  }
+}
