@@ -924,7 +924,7 @@ export async function carregadorHmaston(db: PrismaClient) {
 
 /**
  * Case de silicone iPhone (Thay, 16/12): XR em diante + 7 Plus e 8 Plus, 10 un. por modelo (cores variadas,
- * sem estoque por cor). R$ 12; acima de 6 (7+) R$ 10,80; acima de 10 (11+) R$ 9,80.
+ * sem estoque por cor). R$ 12; acima de 6 (7+) R$ 11; acima de 10 (11+) R$ 10.
  * A foto é a cartela de cores que a Thay mandou, como representação (ela decidiu manter a logo).
  */
 const CSI: [string, string][] = [
@@ -957,7 +957,7 @@ export async function caseSiliconeIphone(db: PrismaClient) {
     });
     for (const [model, sku] of CSI) {
       const v = await tx.variant.create({
-        data: { productId: p.id, sku, model, wholesalePrice: "12.00", stock: 10, minQty: 1, priceTiers: { create: [{ minQty: 7, price: "10.80" }, { minQty: 11, price: "9.80" }] } },
+        data: { productId: p.id, sku, model, wholesalePrice: "12.00", stock: 10, minQty: 1, priceTiers: { create: [{ minQty: 7, price: "11.00" }, { minQty: 11, price: "10.00" }] } },
       });
       await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
     }
