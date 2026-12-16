@@ -921,3 +921,46 @@ export async function carregadorHmaston(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, HMASTON.length, "versões");
 }
+
+/**
+ * Case de silicone iPhone (Thay, 16/12): XR em diante + 7 Plus e 8 Plus, 10 un. por modelo (cores variadas,
+ * sem estoque por cor). R$ 12; acima de 6 (7+) R$ 10,80; acima de 10 (11+) R$ 9,80.
+ * A foto é a cartela de cores que a Thay mandou, como representação (ela decidiu manter a logo).
+ */
+const CSI: [string, string][] = [
+  ["iPhone 7 Plus", "CSI-7PLUS"], ["iPhone 8 Plus", "CSI-8PLUS"],
+  ...MODELOS.map(([m, sku]) => [m, sku.replace(/^TA-/, "CSI-")] as [string, string]),
+  ["iPhone 16 Plus", "CSI-16PLUS"],
+];
+
+export async function caseSiliconeIphone(db: PrismaClient) {
+  const slug = "case-silicone-iphone";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: CSI.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cases-iphone" } });
+  const name = "Case de Silicone iPhone";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Apple",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Case de silicone para iPhone, em várias cores. A foto mostra as cores que costumam ter. Escolha os modelos e as quantidades e escreva as cores que prefere no campo de observações do pedido. A gente confirma as cores no WhatsApp.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "case capa capinha silicone iphone colorida cores", cat?.name, ...CSI.flat()].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/case-silicone-iphone-cores.webp", alt: "Cases de silicone para iPhone em várias cores (foto ilustrativa)", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku] of CSI) {
+      const v = await tx.variant.create({
+        data: { productId: p.id, sku, model, wholesalePrice: "12.00", stock: 10, minQty: 1, priceTiers: { create: [{ minQty: 7, price: "10.80" }, { minQty: 11, price: "9.80" }] } },
+      });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, CSI.length, "modelos");
+}
