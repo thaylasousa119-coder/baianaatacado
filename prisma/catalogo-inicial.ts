@@ -964,3 +964,44 @@ export async function caseSiliconeIphone(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, CSI.length, "modelos");
 }
+
+/**
+ * Capa magnética texturizada Galaxy S26 (Thay, 18/12): fotos tiradas na loja, 10 un., atacado R$ 55.
+ * Cores das fotos: azul-marinho, caramelo e preto (sem divisão de estoque por cor).
+ */
+const S26MAG: [string, string, number][] = [["Galaxy S26", "S26MAG-S26", 10]];
+
+export async function capaMagneticaS26(db: PrismaClient) {
+  const slug = "capa-magnetica-texturizada-galaxy-s26";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: S26MAG.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cases-samsung" } });
+  const name = "Capa Magnética Texturizada Galaxy S26";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Samsung",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Capa texturizada com anel magnético e moldura de metal na câmera. Cores: azul-marinho, caramelo e preto. Escreva as cores que prefere no campo de observações do pedido. A gente confirma no WhatsApp.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "capa case capinha magnetica magsafe ima texturizada samsung galaxy s26 azul marinho caramelo preto", cat?.name, ...S26MAG.map((c) => `${c[0]} ${c[1]}`)].filter(Boolean).join(" ")),
+        images: {
+          create: [
+            { url: "/produtos/case-magnetica-s26-1.webp", alt: "Capas magnéticas texturizadas azul-marinho, caramelo e preta", sortOrder: 0, isMain: true },
+            { url: "/produtos/case-magnetica-s26-2.webp", alt: "Capas magnéticas texturizadas vistas de lado", sortOrder: 1 },
+          ],
+        },
+      },
+    });
+    for (const [model, sku, stock] of S26MAG) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, wholesalePrice: "55.00", stock, minQty: 1 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: stock, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, S26MAG.length, "modelo(s)");
+}
