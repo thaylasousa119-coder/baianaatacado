@@ -1496,3 +1496,47 @@ export async function caboEskiloPowerFlow(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name);
 }
+
+/**
+ * Case Metal Indução (Thay, 19/12): transparente com moldura de metal na câmera (vira suporte), anel magnético,
+ * acompanha película de câmera. Custo R$ 14,99, atacado R$ 34,99. 1 produto por marca. Cores (preto, azul, marrom) sem divisão.
+ * Fora (pendência): "A014" (2 un.) e "Note 50" (2 un.), modelo/marca a confirmar.
+ */
+const METAL: { marca: string; cat: string; itens: [string, string, number][] }[] = [
+  { marca: "Apple", cat: "cases-iphone", itens: [["iPhone 13", "MET-IP13", 10], ["iPhone 14", "MET-IP14", 10]] },
+  { marca: "Samsung", cat: "cases-samsung", itens: [["Galaxy A07", "MET-A07", 1], ["Galaxy A15", "MET-A15", 1], ["Galaxy A16", "MET-A16", 3], ["Galaxy A17", "MET-A17", 1], ["Galaxy A37", "MET-A37", 3]] },
+  { marca: "Xiaomi", cat: "cases-outras-marcas", itens: [["Redmi Note 15", "MET-RN15", 3]] },
+  { marca: "Realme", cat: "cases-outras-marcas", itens: [["Realme C61", "MET-C61", 4]] },
+];
+
+export async function caseMetalInducao(db: PrismaClient) {
+  for (const g of METAL) {
+    const slug = `case-metal-inducao-${g.marca.toLowerCase()}`;
+    if (await db.product.findUnique({ where: { slug } })) continue;
+    if (await db.variant.count({ where: { sku: { in: g.itens.map((i) => i[1]) } } })) continue;
+    const cat = await db.category.findUnique({ where: { slug: g.cat } });
+    const name = `Case Metal Indução ${g.marca === "Apple" ? "iPhone" : g.marca}`;
+    await db.$transaction(async (tx) => {
+      const p = await tx.product.create({
+        data: {
+          name,
+          slug,
+          brand: g.marca,
+          department: "ACESSORIOS",
+          categoryId: cat?.id ?? null,
+          description: "Case transparente com borda colorida, anel magnético (indução) e moldura de metal na câmera que vira suporte. Acompanha película para a câmera. Cores: preto, azul e marrom (informe a cor nas observações do pedido).",
+          status: "ACTIVE",
+          isNew: true,
+          showcase: true,
+          searchText: normalize([name, "case capa metal inducao magnetica magsafe transparente suporte pelicula camera", g.marca, cat?.name, ...g.itens.flatMap((i) => [i[0], i[1]])].filter(Boolean).join(" ")),
+          images: { create: ["case-metal-inducao-1", "case-metal-inducao-cores", "case-metal-inducao-lado"].map((f, i) => ({ url: `/produtos/${f}.webp`, alt: "Case Metal Indução transparente com suporte de câmera", sortOrder: i, isMain: i === 0 })) },
+        },
+      });
+      for (const [model, sku, qtd] of g.itens) {
+        const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: "14.99", wholesalePrice: "34.99", stock: qtd, minQty: 1 } });
+        await tx.stockMovement.create({ data: { variantId: v.id, delta: qtd, reason: "INITIAL" } });
+      }
+    });
+    console.log(`Produto cadastrado: ${name} (${g.itens.length} modelos)`);
+  }
+}
