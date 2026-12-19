@@ -1463,3 +1463,36 @@ export async function fonteEskiloUrban(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name);
 }
+
+/** Cabo Eskilo Power Flow 1 m (Thay, 19/12): USB-C/USB-C e USB-C/Lightning, 10 un. cada, custo R$ 15,60, atacado R$ 32, garantia 1 ano, Anatel. */
+const POWERFLOW: [string, string][] = [["USB-C para USB-C", "ESK-PF-CC"], ["USB-C para Lightning", "ESK-PF-CL"]];
+
+export async function caboEskiloPowerFlow(db: PrismaClient) {
+  const slug = "cabo-eskilo-power-flow";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: POWERFLOW.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cabos" } });
+  const name = "Cabo Eskilo Power Flow 1 m";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Eskilo",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Cabo Eskilo Power Flow trançado, 1 metro. Duas versões: USB-C para USB-C e USB-C para Lightning. Homologado pela Anatel. Garantia de 1 ano.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "eskilo power flow cabo usb-c tipo c type-c lightning iphone trancado anatel 1 metro", cat?.name, ...POWERFLOW.flat()].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/cabo-eskilo-power-flow.webp", alt: "Cabos Eskilo Power Flow nas caixas", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku] of POWERFLOW) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: "15.60", wholesalePrice: "32.00", stock: 10, minQty: 1 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name);
+}
