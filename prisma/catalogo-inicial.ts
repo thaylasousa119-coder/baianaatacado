@@ -1249,14 +1249,15 @@ export async function carregadorUniversalNotebook(db: PrismaClient) {
  * Frontais (telas) da "Lista de frontais" (Thay, 19/12): SEM preço de custo e SEM preço de venda (wholesalePrice 0 = "sob consulta").
  * 1 produto por marca e por aro (com/sem); Original/Incel vão no nome do modelo. SKU FRT-<ref da lista>.
  * Repetidos na lista foram somados (13C, 14C, 15C, Redmi 12, G14 e Note 13 Incel sem aro).
- * Fora (pendência): 03.14 "NT12 4G Incel" (a lista não diz se é com ou sem aro). As fotos são ilustrativas.
+ * A32 Incel com aro: 01.13 (10) + 06.11 (5) somados.
+ * Fora (pendência): 03.14 "NT12 4G Incel" (sem info de aro), 01.18/01.19/02.02 NT50 e NT60 (marca a confirmar), 02.05 a 02.08 (cortadas no print). As fotos são ilustrativas.
  */
 type Frontal = [string, string, number]; // [modelo, ref, qtd]
 const FRONTAIS: { marca: string; aro: "com" | "sem"; itens: Frontal[] }[] = [
-  { marca: "Samsung", aro: "com", itens: [["Galaxy S20 FE Original", "0209", 6], ["Galaxy A06 4G", "0310", 6], ["Galaxy A32 Incel", "0611", 5]] },
-  { marca: "Samsung", aro: "sem", itens: [["Galaxy A13 4G", "0210", 10], ["Galaxy A06 4G", "0311", 6], ["Galaxy A20s", "0410", 5]] },
-  { marca: "Motorola", aro: "com", itens: [["Moto G22", "0212", 6], ["Moto G05", "0301", 5], ["Moto G52 Incel", "0409", 10]] },
-  { marca: "Motorola", aro: "sem", itens: [["Moto G04", "0216", 5], ["Moto G35", "0217", 5], ["Moto G14", "0218", 16], ["Moto G05", "0219", 6], ["Moto G06", "0302", 6], ["Moto G52 Incel", "0408", 5], ["Moto G42 Incel", "0411", 5]] },
+  { marca: "Samsung", aro: "com", itens: [["Galaxy A21s", "0107", 5], ["Galaxy A13 4G", "0108", 5], ["Galaxy A04e", "0110", 5], ["Galaxy A30 Incel", "0112", 6], ["Galaxy A32 Incel", "0113", 15], ["Galaxy A31 Incel", "0114", 10], ["Galaxy A51 Incel", "0115", 5], ["Galaxy A22 Incel", "0116", 5], ["Galaxy A32 Original", "0203", 6], ["Galaxy A31 Original", "0204", 5], ["Galaxy S20 FE Original", "0209", 6], ["Galaxy A06 4G", "0310", 6]] },
+  { marca: "Samsung", aro: "sem", itens: [["Galaxy A21s", "0106", 10], ["Galaxy A04s", "0109", 5], ["Galaxy A03s", "0111", 5], ["Galaxy A13 4G", "0210", 10], ["Galaxy A06 4G", "0311", 6], ["Galaxy A20s", "0410", 5]] },
+  { marca: "Motorola", aro: "com", itens: [["Moto E7", "0102", 6], ["Moto E7 Power", "0103", 6], ["Moto G22", "0212", 6], ["Moto G05", "0301", 5], ["Moto G52 Incel", "0409", 10]] },
+  { marca: "Motorola", aro: "sem", itens: [["Moto E7", "0101", 6], ["Moto E6s", "0105", 3], ["Moto G04", "0216", 5], ["Moto G35", "0217", 5], ["Moto G14", "0218", 16], ["Moto G05", "0219", 6], ["Moto G06", "0302", 6], ["Moto G52 Incel", "0408", 5], ["Moto G42 Incel", "0411", 5]] },
   { marca: "Xiaomi", aro: "com", itens: [["Redmi 9A", "0214", 10], ["Redmi 13C", "0305", 5], ["Redmi 13", "0309", 5], ["Redmi Note 12 4G Incel", "0315", 5], ["Redmi Note 13 Incel", "0318", 10], ["Redmi Note 13 Original", "0319", 4]] },
   { marca: "Xiaomi", aro: "sem", itens: [["Redmi 9A", "0213", 2], ["Redmi 10C", "0303", 6], ["Redmi 13C", "0304", 20], ["Redmi 14C", "0306", 20], ["Redmi 15C", "0307", 10], ["Redmi 12", "0308", 20], ["Redmi Note 11 4G", "0312", 10], ["Redmi Note 11 4G Original", "0313", 10], ["Redmi Note 12 4G Original", "0316", 6], ["Redmi Note 13 Incel", "0317", 20], ["Redmi Note 8", "0401", 10], ["Redmi Note 9S", "0402", 6], ["Redmi Note 8 Pro", "0403", 5], ["Redmi Note 13 Pro 4G Original", "0405", 4], ["Redmi Note 13 Pro 5G Original", "0406", 4], ["Poco X7 Pro Original", "0407", 4], ["Redmi A2", "0412", 10]] },
 ];
