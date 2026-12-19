@@ -1005,3 +1005,55 @@ export async function capaMagneticaS26(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, S26MAG.length, "modelo(s)");
 }
+
+/**
+ * Case Premium Couro ELLEF (Thay, 19/12): marca ELLEF (a caixa diz "ELEF"; a Thay confirmou ELLEF).
+ * Custo R$ 28, atacado R$ 60. 12 modelos, 5 un. por modelo (Thay: "5 de cada modelo"), cores misturadas.
+ * Cores: preto, cinza, marrom, laranja, azul-marinho e areia (o tom marrom-acinzentado da caixa IP 14 e da foto "Linha 17").
+ */
+const ELLEF_MODELOS: [string, string][] = [
+  ["iPhone 12", "12"], ["iPhone 13", "13"], ["iPhone 13 Pro Max", "13PM"], ["iPhone 14", "14"],
+  ["iPhone 15 Pro Max", "15PM"], ["iPhone 16", "16"], ["iPhone 16 Pro Max", "16PM"], ["iPhone 17", "17"],
+  ["iPhone 17 Pro", "17PRO"], ["iPhone 17 Pro Max", "17PM"], ["iPhone 18 Pro", "18PRO"], ["iPhone 18 Pro Max", "18PM"],
+];
+
+export async function caseCouroEllef(db: PrismaClient) {
+  const slug = "case-premium-couro-ellef-iphone";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  const skus = ELLEF_MODELOS.map(([, m]) => `ELF-${m}`);
+  if (await db.variant.count({ where: { sku: { in: skus } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cases-iphone" } });
+  const name = "Case Premium Couro ELLEF iPhone";
+  const foto = (url: string, alt: string, sortOrder: number) => ({ url: `/produtos/${url}.webp`, alt, sortOrder, isMain: sortOrder === 0 });
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "ELLEF",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Case premium anti-impacto com acabamento em couro, anel magnético, proteção nas lentes da câmera e nos cantos. Cores: preto, cinza, marrom, laranja, azul-marinho e areia. Escreva as cores que prefere no campo de observações do pedido. A gente confirma no WhatsApp.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "ellef elef case capa capinha couro premium anti-impacto magnetica magsafe iphone preto cinza marrom laranja azul marinho areia", cat?.name, ...ELLEF_MODELOS.map((m) => m[0])].filter(Boolean).join(" ")),
+        images: {
+          create: [
+            foto("case-couro-ellef-marrom-azul", "Cases ELLEF de couro marrom e azul-marinho", 0),
+            foto("case-couro-ellef-areia-cinza", "Cases ELLEF de couro areia e cinza", 1),
+            foto("case-couro-ellef-laranja", "Case ELLEF de couro laranja", 2),
+            foto("case-couro-ellef-preto", "Case ELLEF de couro preta na caixa", 3),
+            foto("case-couro-ellef-areia", "Case ELLEF de couro areia na caixa", 4),
+            foto("case-couro-ellef-cinza", "Case ELLEF de couro cinza na caixa", 5),
+          ],
+        },
+      },
+    });
+    for (const [model, m] of ELLEF_MODELOS) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku: `ELF-${m}`, model, costPrice: "28.00", wholesalePrice: "60.00", stock: 5, minQty: 1 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 5, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, skus.length, "modelos");
+}
