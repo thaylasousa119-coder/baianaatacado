@@ -540,12 +540,12 @@ async function peliculaCeramica(db: PrismaClient, o: { slug: string; name: strin
 /** Cerâmica 9D Huang (13/12): privacidade a R$ 9,99 (pedido da Thay) e a comum no mesmo preço. */
 export async function peliculasCeramica(db: PrismaClient) {
   await peliculaCeramica(db, {
-    slug: "pelicula-ceramica-privacidade", name: "Película Cerâmica 9D Privacidade", brand: "Huang", price: "9.99",
+    slug: "pelicula-ceramica-privacidade", name: "Película Cerâmica 9D Privacidade", brand: "Huang", price: "9.50",
     description: "Película de cerâmica 9D fosca com privacidade: quem está do lado não vê a tela. Flexível, não estilhaça, borda preta. Escolha o modelo na lista.",
     image: "/produtos/pelicula-ceramica-privacidade.webp", alt: "Película cerâmica 9D Huang Privacidade", extra: "privacidade fosca antiespiao anti espiao", rows: CERAMICA_PRIVACIDADE,
   });
   await peliculaCeramica(db, {
-    slug: "pelicula-ceramica-9d", name: "Película Cerâmica 9D", brand: "Huang", price: "9.99",
+    slug: "pelicula-ceramica-9d", name: "Película Cerâmica 9D", brand: "Huang", price: "9.50",
     description: "Película de cerâmica 9D com borda preta. Flexível, não estilhaça. Foto ilustrativa: escolha o modelo na lista.",
     image: "/produtos/pelicula-ceramica-9d.webp", alt: "Películas cerâmica 9D Huang (foto ilustrativa)", extra: "", rows: CERAMICA_9D,
   });
