@@ -6,6 +6,7 @@ import { useActiveColor } from "./ColorContext";
 import type { QuickRow } from "./QuickBuy";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brlUn = (n: number) => (n === 0 ? "sob consulta" : brl(n));
 const collator = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -107,7 +108,7 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
     <div className="grade">
       <div className="grade-price">
         <span className="muted small">Preço de atacado por unidade</span>
-        <b>{pmin === pmax ? brl(pmin) : `${brl(pmin)} a ${brl(pmax)}`}</b>
+        <b>{pmax === 0 ? "Preço sob consulta" : pmin === pmax ? brl(pmin) : `${brl(pmin)} a ${brl(pmax)}`}</b>
       </div>
       {sharedTiers && (
         <div className="grade-tiers">
@@ -201,8 +202,8 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
                 <div className="row between"><b>{m}</b><span>{modelUnits(rs)} un.</span></div>
                 {rs.filter((r) => qty[r.variantId] > 0).map((r) => (
                   <div key={r.variantId} className="row between small muted">
-                    <span>{r.color ? `${r.color} · ` : ""}{qty[r.variantId]} × {brl(priceFor(r, qty[r.variantId]))}</span>
-                    <span>{brl(priceFor(r, qty[r.variantId]) * qty[r.variantId])}</span>
+                    <span>{r.color ? `${r.color} · ` : ""}{qty[r.variantId]} × {brlUn(priceFor(r, qty[r.variantId]))}</span>
+                    <span>{brlUn(priceFor(r, qty[r.variantId]) * qty[r.variantId])}</span>
                   </div>
                 ))}
               </div>
@@ -216,7 +217,7 @@ export function GradeBuy({ rows, colors, storageKey }: { rows: QuickRow[]; color
               <>
                 <b>{units} un.</b>
                 <span className="tiny">{modelsWithQty.length} {modelsWithQty.length === 1 ? "modelo" : "modelos"} · {selected.length} {selected.length === 1 ? "item" : "itens"} · ver resumo</span>
-                <b className="grade-total">{brl(total)}</b>
+                <b className="grade-total">{selected.some((r) => priceFor(r, qty[r.variantId]) === 0) ? (total > 0 ? `${brl(total)} + consulta` : "Sob consulta") : brl(total)}</b>
               </>
             ) : <span className="small">Marque as quantidades e adicione tudo de uma vez</span>}
           </button>
@@ -235,9 +236,9 @@ function Hint({ r, q, showPrice, hideTiers }: { r: QuickRow; q: number; showPric
     <span className="tiny muted grade-hint">
       {r.stock <= 0 ? <span className="badge bad">Esgotado</span> : r.stock < 10 ? <span style={{ color: "var(--warn)" }}>Últimas {r.stock}</span> : <span>{r.stock}{"\u00a0"}em estoque</span>}
       {r.minQty > 1 && <span> · mín.{"\u00a0"}{r.minQty}{"\u00a0"}un.</span>}
-      {(showPrice || (q > 0 && p < r.price)) && <span> · {brl(p)}/un.</span>}
+      {(showPrice || (q > 0 && p < r.price)) && <span> · {p === 0 ? "sob consulta" : `${brl(p)}/un.`}</span>}
       {r.tiers.length > 0 && !hideTiers && <span style={{ color: "var(--blue)" }}> · {r.tiers.map((t) => `${t.minQty}+ ${brl(t.price)}`).join(" · ")}</span>}
-      {q > 0 && <span> · <b style={{ color: "var(--graphite)" }}>{brl(p * q)}</b></span>}
+      {q > 0 && <span> · <b style={{ color: "var(--graphite)" }}>{brlUn(p * q)}</b></span>}
     </span>
   );
 }

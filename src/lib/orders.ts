@@ -61,7 +61,7 @@ export async function createOrderFromCart(input: CreateInput) {
         lines.push({ variantId: v.id, productName: v.product.name, sku: v.sku, model: v.model, color: v.color, unitPrice: price, quantity: it.quantity, subtotal });
       }
 
-      if (settings.minOrderValue && total.lt(settings.minOrderValue)) {
+      if (settings.minOrderValue && total.lt(settings.minOrderValue) && !lines.some((l) => l.unitPrice.isZero())) {
         throw new OrderError(`O valor mínimo por pedido é ${brl(settings.minOrderValue)}.`);
       }
 
@@ -159,7 +159,7 @@ export async function whatsappOrderLink(orderId: string) {
   const o = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, customer: true } });
   const lines = o.items.map((i) => {
     const desc = [i.productName, i.model, i.color].filter(Boolean).join(" · ");
-    return `• ${i.quantity}x ${desc}\n   SKU ${i.sku} — ${brl(i.unitPrice)} un. = ${brl(i.subtotal)}`;
+    return `• ${i.quantity}x ${desc}\n   SKU ${i.sku} — ${Number(i.unitPrice) === 0 ? "preço sob consulta" : `${brl(i.unitPrice)} un. = ${brl(i.subtotal)}`}`;
   });
   const text = [
     `*Pedido ${o.number}* — ${DEPT_LABEL[o.department]}`,
@@ -171,7 +171,7 @@ export async function whatsappOrderLink(orderId: string) {
     ``,
     ...lines,
     ``,
-    `*Total:* ${brl(o.total)}`,
+    `*Total:* ${Number(o.total) === 0 ? "sob consulta" : brl(o.total)}${Number(o.total) > 0 && o.items.some((i) => Number(i.unitPrice) === 0) ? " + itens com preço sob consulta" : ""}`,
     o.pickupMethod === "SHIPPING"
       ? `*Entrega:* envio para ${o.shippingAddress ?? "o endereço do cadastro"} (frete a combinar)`
       : `*Retirada:* ${PICKUP_LABEL[o.pickupMethod]}${o.pickupPerson ? ` — quem busca: ${o.pickupPerson}` : ""}`,

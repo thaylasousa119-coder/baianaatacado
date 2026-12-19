@@ -18,6 +18,7 @@ export type QuickRow = {
 };
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brlUn = (n: number) => (n === 0 ? "Sob consulta" : brl(n));
 
 /**
  * Compra rápida: o lojista digita quantidades em várias linhas (modelos, cores) e adiciona tudo de uma vez.
@@ -74,7 +75,7 @@ export function QuickBuy({ rows, grouped = true, showProduct = true }: { rows: Q
                     {showProduct && !grouped && <td>{r.productName}</td>}
                     <td><b style={{ fontWeight: 600 }}>{[r.model, r.color].filter(Boolean).join(" · ") || "Único"}</b>{r.minQty > 1 && <div className="tiny muted">mín. {r.minQty} un.</div>}{r.tiers.length > 0 && <div className="tiny" style={{ color: "var(--blue)" }}>{r.tiers.map((t) => `${t.minQty}+ ${brl(t.price)}`).join(" · ")}</div>}</td>
                     <td className="tiny muted">{r.sku}</td>
-                    <td className="num">{r.originalPrice ? <s className="tiny muted" style={{ marginRight: 6 }}>{brl(r.originalPrice)}</s> : null}<b>{brl(r.price)}</b></td>
+                    <td className="num">{r.originalPrice ? <s className="tiny muted" style={{ marginRight: 6 }}>{brl(r.originalPrice)}</s> : null}<b>{brlUn(r.price)}</b></td>
                     <td className="num small">{out ? <span className="badge bad">Esgotado</span> : r.stock < 10 ? <span className="badge warn">{r.stock}</span> : <span className="muted">{r.stock}</span>}</td>
                     <td className="q" style={{ textAlign: "center" }}>
                       <input

@@ -62,7 +62,7 @@ export default async function Carrinho({ searchParams }: { searchParams: Promise
                   <div style={{ minWidth: 0 }}>
                     <Link href={`/produto/${v.product.slug}`} style={{ fontWeight: 600 }}>{v.product.name}</Link>
                     <div className="small muted">{[v.model, v.color].filter(Boolean).join(" · ")} · SKU {v.sku}</div>
-                    <div className="small">{brl(price)} un. · <b>{brl(sub)}</b></div>
+                    <div className="small">{Number(price) === 0 ? <b>Preço sob consulta</b> : <>{brl(price)} un. · <b>{brl(sub)}</b></>}</div>
                     {unavailable && <span className="badge bad">Indisponível</span>}
                     {!unavailable && short && <span className="badge warn">Só {v.stock} em estoque</span>}
                   </div>
@@ -79,7 +79,7 @@ export default async function Carrinho({ searchParams }: { searchParams: Promise
               );
             })}
             <div className="cart-foot">
-              <div><span className="small muted">Total</span><div className="total">{brl(total)}</div></div>
+              <div><span className="small muted">Total</span><div className="total">{Number(total) === 0 && lines.length ? "Sob consulta" : brl(total)}</div>{Number(total) > 0 && lines.some(({ quantity, variant: v }) => unitPrice(v, v.priceTiers, quantity).isZero()) && <div className="tiny muted">+ itens com preço sob consulta</div>}</div>
               {problems > 0 ? (
                 <span className="small" style={{ color: "var(--bad)" }}>Ajuste os itens destacados para continuar.</span>
               ) : (

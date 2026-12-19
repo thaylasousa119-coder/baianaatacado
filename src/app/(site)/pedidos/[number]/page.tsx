@@ -7,7 +7,7 @@ import { WhatsAppRedirect } from "@/components/WhatsAppRedirect";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DEPT_LABEL, ORDER_STATUS_LABEL, deliveryLine } from "@/lib/labels";
-import { brl } from "@/lib/money";
+import { brl, brlUn } from "@/lib/money";
 import { customerCancelAction, repeatOrderAction } from "@/lib/order-actions";
 import { whatsappOrderLink } from "@/lib/orders";
 
@@ -49,9 +49,9 @@ export default async function Pedido({ params, searchParams }: { params: Promise
             <table className="table" style={{ minWidth: 0 }}>
               <tbody>
                 {o.items.map((i) => (
-                  <tr key={i.id}><td>{i.quantity}x <b>{i.productName}</b><div className="tiny muted">{[i.model, i.color].filter(Boolean).join(" · ")} · {i.sku} · {brl(i.unitPrice)} un.</div></td><td className="num">{brl(i.subtotal)}</td></tr>
+                  <tr key={i.id}><td>{i.quantity}x <b>{i.productName}</b><div className="tiny muted">{[i.model, i.color].filter(Boolean).join(" · ")} · {i.sku} · {brlUn(i.unitPrice)}{Number(i.unitPrice) === 0 ? "" : " un."}</div></td><td className="num">{brlUn(i.subtotal)}</td></tr>
                 ))}
-                <tr><td><b>Total</b></td><td className="num total">{brl(o.total)}</td></tr>
+                <tr><td><b>Total</b>{Number(o.total) > 0 && o.items.some((i) => Number(i.unitPrice) === 0) && <div className="tiny muted">+ itens com preço sob consulta</div>}</td><td className="num total">{Number(o.total) === 0 ? "Sob consulta" : brl(o.total)}</td></tr>
               </tbody>
             </table>
           </div>

@@ -7,7 +7,7 @@ import { PickupFields } from "@/components/PickupFields";
 import { requireApprovedCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DEPT_LABEL, deptFromSlug } from "@/lib/labels";
-import { brl } from "@/lib/money";
+import { brl, brlUn } from "@/lib/money";
 import { placeOrderAction } from "@/lib/order-actions";
 import { unitPrice } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
@@ -46,9 +46,9 @@ export default async function Finalizar({ searchParams }: { searchParams: Promis
             <table className="table" style={{ minWidth: 0 }}>
               <tbody>
                 {lines.map(({ v, quantity, price }) => (
-                  <tr key={v.id}><td>{quantity}x <b>{v.product.name}</b><div className="tiny muted">{[v.model, v.color].filter(Boolean).join(" · ")} · {v.sku}</div></td><td className="num">{brl(price.mul(quantity))}</td></tr>
+                  <tr key={v.id}><td>{quantity}x <b>{v.product.name}</b><div className="tiny muted">{[v.model, v.color].filter(Boolean).join(" · ")} · {v.sku}</div></td><td className="num">{brlUn(price.mul(quantity))}</td></tr>
                 ))}
-                <tr><td><b>Total</b></td><td className="num total">{brl(total)}</td></tr>
+                <tr><td><b>Total</b>{Number(total) > 0 && lines.some((l) => l.price.isZero()) && <div className="tiny muted">+ itens com preço sob consulta</div>}</td><td className="num total">{Number(total) === 0 ? "Sob consulta" : brl(total)}</td></tr>
               </tbody>
             </table>
           </div>
@@ -74,7 +74,7 @@ export default async function Finalizar({ searchParams }: { searchParams: Promis
         </section>
 
         <p className="small muted">Ao confirmar, o pedido recebe um número e abrimos o WhatsApp de {DEPT_LABEL[dep].toLowerCase()} para você combinar o pagamento com a nossa equipe.</p>
-        <SubmitButton className="btn btn-primary btn-block" pendingText="Registrando pedido…">Confirmar pedido · {brl(total)}</SubmitButton>
+        <SubmitButton className="btn btn-primary btn-block" pendingText="Registrando pedido…">Confirmar pedido{Number(total) === 0 ? "" : ` · ${brl(total)}`}</SubmitButton>
       </form>
     </div>
   );

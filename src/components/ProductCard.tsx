@@ -37,8 +37,8 @@ export function ProductCard({ p, href }: { p: CardProduct; href?: string }) {
       {p.price && (
         <span className="price">
           {p.price.original ? <s>{brl(p.price.original)}</s> : null}
-          {p.price.variants > 1 ? <span className="from">a partir de </span> : null}
-          {brl(p.price.from)}
+          {p.price.variants > 1 && p.price.from !== 0 ? <span className="from">a partir de </span> : null}
+          {p.price.from === 0 ? "Preço sob consulta" : brl(p.price.from)}
         </span>
       )}
     </div>

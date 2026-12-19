@@ -20,3 +20,9 @@ export function parseMoney(input: string | null | undefined): Prisma.Decimal | n
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
   return new Prisma.Decimal(normalized);
 }
+
+/** Preço por unidade: zero quer dizer "sob consulta" (ex.: frontais lançados sem preço). */
+export function brlUn(v: Prisma.Decimal | number | string | null | undefined): string {
+  if (v !== null && v !== undefined && Number(v) === 0) return "Sob consulta";
+  return brl(v);
+}
