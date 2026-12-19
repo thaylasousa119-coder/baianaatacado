@@ -1120,3 +1120,65 @@ export async function caseIpClear(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, IPCLEAR.length, "modelos");
 }
+
+/** Kit carregador de saquinho tipo C (Thay, 19/12): fonte + cabo USB-C, custo R$ 8,50, atacado R$ 18, 9 un. */
+const GOLD_MARCA = "A Gold";
+export async function kitCarregadorGold(db: PrismaClient) {
+  const slug = "kit-carregador-gold-tipo-c";
+  const sku = "GLD-KIT-C";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fontes-e-carregadores" } });
+  const name = `Kit Carregador ${GOLD_MARCA} Tipo C`;
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: GOLD_MARCA,
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Kit carregador na embalagem de saquinho: fonte de tomada e cabo USB-C.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "gold a gold x gold kit carregador fonte cabo tipo c usb-c type-c saquinho android", cat?.name, sku].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/carregador-gold-tipo-c.webp", alt: `Kit carregador ${GOLD_MARCA} tipo C na embalagem`, sortOrder: 0, isMain: true }] },
+      },
+    });
+    const v = await tx.variant.create({ data: { productId: p.id, sku, model: "Fonte + cabo USB-C", costPrice: "8.50", wholesalePrice: "18.00", stock: 9, minQty: 1 } });
+    await tx.stockMovement.create({ data: { variantId: v.id, delta: 9, reason: "INITIAL" } });
+  });
+  console.log("Produto cadastrado:", name);
+}
+
+/** Kit carregador de saquinho H'Maston (Thay, 19/12): fonte + cabo, tipo C e Lightning, 10 un. cada, custo R$ 8,50, atacado R$ 18. Sem foto ainda. */
+const HMA_KIT: [string, string][] = [["Fonte + cabo USB-C", "HMA-KIT-C"], ["Fonte + cabo Lightning", "HMA-KIT-L"]];
+export async function kitCarregadorHmaston(db: PrismaClient) {
+  const slug = "kit-carregador-hmaston-saquinho";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: HMA_KIT.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fontes-e-carregadores" } });
+  const name = "Kit Carregador H'Maston (saquinho)";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "H'Maston",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Kit carregador H'Maston na embalagem de saquinho: fonte de tomada e cabo. Escolha na lista o cabo: USB-C (Android e iPhone 15 em diante) ou Lightning (iPhone até o 14).",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: false,
+        searchText: normalize([name, "hmaston h maston kit carregador fonte cabo tipo c usb-c type-c lightning iphone saquinho", cat?.name, ...HMA_KIT.flat()].filter(Boolean).join(" ")),
+      },
+    });
+    for (const [model, sku] of HMA_KIT) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: "8.50", wholesalePrice: "18.00", stock: 10, minQty: 1 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, HMA_KIT.length, "versões");
+}
