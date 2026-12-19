@@ -1433,3 +1433,33 @@ export async function carcacasTampasIphone(db: PrismaClient) {
   }
   if (criados) console.log(`Carcaças e tampas: ${criados} produtos, ${variacoes} variações`);
 }
+
+/** Fonte Eskilo Urban 20W USB-C (Thay, 19/12): homologada Anatel, garantia de 2 anos, custo R$ 36, atacado R$ 74, 10 un., foto dela. */
+export async function fonteEskiloUrban(db: PrismaClient) {
+  const slug = "fonte-eskilo-urban-20w-usb-c";
+  const sku = "ESK-URBAN-20W";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fontes-e-carregadores" } });
+  const name = "Fonte Eskilo Urban 20W USB-C";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Eskilo",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Fonte Eskilo Urban de 20W com saída USB-C (carregamento turbo). Homologada pela Anatel. Garantia de 2 anos.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "eskilo urban fonte carregador tomada 20w usb-c tipo c turbo anatel iphone", cat?.name, sku].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/fonte-eskilo-urban-20w.webp", alt: "Fonte Eskilo Urban 20W USB-C com a caixa", sortOrder: 0, isMain: true }] },
+      },
+    });
+    const v = await tx.variant.create({ data: { productId: p.id, sku, model: "20W USB-C", costPrice: "36.00", wholesalePrice: "74.00", stock: 10, minQty: 1 } });
+    await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
+  });
+  console.log("Produto cadastrado:", name);
+}

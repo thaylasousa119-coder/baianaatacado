@@ -6,7 +6,7 @@
 import { PrismaClient, type Department } from "@prisma/client";
 import { normalize } from "../src/lib/text";
 import { bibliotecaCores } from "./cores";
-import { cabosKaidi, capasVeludo, fotosCapasVeludo, carregadorHmaston, caseSiliconeIphone, capaMagneticaS26, caseCouroEllef, caboHrebos240w, caseIpClear, kitCarregadorGold, kitCarregadorHmaston, foneP2Saquinho, carregadorUniversalNotebook, frontaisSemPreco, frontalS22Original, carcacasTampasIphone, catalogoInicial, peliculas3d, peliculas3dOutrasMarcas, peliculas3dSamsung, peliculasCeramica } from "./catalogo-inicial";
+import { cabosKaidi, capasVeludo, fotosCapasVeludo, carregadorHmaston, caseSiliconeIphone, capaMagneticaS26, caseCouroEllef, caboHrebos240w, caseIpClear, kitCarregadorGold, kitCarregadorHmaston, foneP2Saquinho, carregadorUniversalNotebook, frontaisSemPreco, frontalS22Original, carcacasTampasIphone, fonteEskiloUrban, catalogoInicial, peliculas3d, peliculas3dOutrasMarcas, peliculas3dSamsung, peliculasCeramica } from "./catalogo-inicial";
 
 const db = new PrismaClient();
 const slug = (s: string) => normalize(s).replace(/\s+/g, "-");
@@ -87,6 +87,7 @@ async function main() {
   await frontaisSemPreco(db);
   await frontalS22Original(db);
   await carcacasTampasIphone(db);
+  await fonteEskiloUrban(db);
 
   if (process.env.SEED_DEMO === "1") {
     if (process.env.NODE_ENV === "production") throw new Error("Demonstração não pode ser criada em produção.");
