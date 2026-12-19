@@ -1328,3 +1328,108 @@ export async function frontalS22Original(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name);
 }
+
+/**
+ * Carcaças e tampas traseiras iPhone XR ao 16 (prompt da Thay, 19/12). SEM preço (wholesalePrice 0 = "sob consulta"),
+ * custo vazio, estoque ZERO (fica "Esgotado", não dá para comprar). 24 modelos x 3 tipos = 72 produtos, 354 cores.
+ * Fotos: 10 de referência enviadas pela Thay, cada uma em UM modelo só (o prompt proíbe repetir foto entre modelos).
+ * O resto fica com imagem pendente. Status inicial CARC_STATUS (HIDDEN até ter preço/estoque, salvo decisão dela).
+ * Fornecedor, garantia, localização e estoque mínimo: o sistema não tem esses campos; ficam pendentes.
+ */
+const CARC_STATUS: "ACTIVE" | "HIDDEN" = "HIDDEN";
+const CARC_CORES_NOVAS: [string, string, string][] = [
+  ["Azul", "#5B8FC7", "Azuis"], ["Verde", "#A9D3B8", "Verdes"], ["Amarelo", "#F7DD6E", "Amarelos"], ["Rosa", "#F5D7D8", "Rosas"],
+  ["Cinza-espacial", "#535150", "Neutros"], ["Prateado", "#E3E4E1", "Neutros"], ["Dourado", "#F3DCC6", "Nude e terrosos"],
+  ["Verde-meia-noite", "#4E5851", "Verdes"], ["Azul-pacífico", "#2E4A5E", "Azuis"], ["Meia-noite", "#232A31", "Neutros"],
+  ["Estelar", "#F0E8DD", "Neutros"], ["Azul-Sierra", "#9BB5CE", "Azuis"], ["Verde-alpino", "#576856", "Verdes"],
+  ["Preto-espacial", "#403E3D", "Neutros"], ["Roxo-profundo", "#594F63", "Lilases e roxos"],
+  ["Titânio Preto", "#3C3C3D", "Neutros"], ["Titânio Branco", "#F2F1ED", "Neutros"], ["Titânio Azul", "#3F4A58", "Azuis"],
+  ["Titânio Natural", "#BFBAB0", "Nude e terrosos"], ["Titânio-deserto", "#C4AB98", "Nude e terrosos"],
+  ["Verde-acinzentado", "#B0D4D2", "Verdes"], ["Ultramarino", "#9AADF6", "Azuis"],
+];
+const C_XR = ["Preto", "Branco", "Azul", "Amarelo", "Coral", "Vermelho"];
+const C_11 = ["Preto", "Branco", "Verde", "Amarelo", "Roxo", "Vermelho"];
+const C_11P = ["Cinza-espacial", "Prateado", "Dourado", "Verde-meia-noite"];
+const C_12 = ["Preto", "Branco", "Azul", "Verde", "Roxo", "Vermelho"];
+const C_12P = ["Grafite", "Prateado", "Dourado", "Azul-pacífico"];
+const C_13 = ["Meia-noite", "Estelar", "Azul", "Rosa", "Verde", "Vermelho"];
+const C_13P = ["Grafite", "Prateado", "Dourado", "Azul-Sierra", "Verde-alpino"];
+const C_14 = ["Meia-noite", "Estelar", "Azul", "Roxo", "Amarelo", "Vermelho"];
+const C_14P = ["Preto-espacial", "Prateado", "Dourado", "Roxo-profundo"];
+const C_15 = ["Preto", "Azul", "Verde", "Amarelo", "Rosa"];
+const C_15P = ["Titânio Preto", "Titânio Branco", "Titânio Azul", "Titânio Natural"];
+const C_16 = ["Preto", "Branco", "Rosa", "Verde-acinzentado", "Ultramarino"];
+const C_16P = ["Titânio Preto", "Titânio Branco", "Titânio Natural", "Titânio-deserto"];
+// [modelo, código do SKU, geração, cores]
+const CARC_MODELOS: [string, string, string, string[]][] = [
+  ["iPhone XR", "XR", "XR", C_XR],
+  ["iPhone 11", "11", "11", C_11], ["iPhone 11 Pro", "11P", "11", C_11P], ["iPhone 11 Pro Max", "11PM", "11", C_11P],
+  ["iPhone 12 Mini", "12MINI", "12", C_12], ["iPhone 12", "12", "12", C_12], ["iPhone 12 Pro", "12P", "12", C_12P], ["iPhone 12 Pro Max", "12PM", "12", C_12P],
+  ["iPhone 13 Mini", "13MINI", "13", C_13], ["iPhone 13", "13", "13", C_13], ["iPhone 13 Pro", "13P", "13", C_13P], ["iPhone 13 Pro Max", "13PM", "13", C_13P],
+  ["iPhone 14", "14", "14", C_14], ["iPhone 14 Plus", "14PLUS", "14", C_14], ["iPhone 14 Pro", "14P", "14", C_14P], ["iPhone 14 Pro Max", "14PM", "14", C_14P],
+  ["iPhone 15", "15", "15", C_15], ["iPhone 15 Plus", "15PLUS", "15", C_15], ["iPhone 15 Pro", "15P", "15", C_15P], ["iPhone 15 Pro Max", "15PM", "15", C_15P],
+  ["iPhone 16", "16", "16", C_16], ["iPhone 16 Plus", "16PLUS", "16", C_16], ["iPhone 16 Pro", "16P", "16", C_16P], ["iPhone 16 Pro Max", "16PM", "16", C_16P],
+];
+// [tipo, slug da categoria, nome da categoria, prefixo do SKU, slug do produto]
+const CARC_TIPOS: [string, string, string, string, string][] = [
+  ["Carcaça", "carcacas", "Carcaças", "CAR", "carcaca"],
+  ["Tampa traseira com lente", "tampas-traseiras-com-lente", "Tampas traseiras com lente", "TCL", "tampa-traseira-com-lente"],
+  ["Tampa traseira sem lente", "tampas-traseiras-sem-lente", "Tampas traseiras sem lente", "TSL", "tampa-traseira-sem-lente"],
+];
+// foto de referência da Thay -> [tipo, modelo]
+const CARC_FOTOS: Record<string, string> = {
+  "Tampa traseira com lente|iPhone 11": "tampa-com-lente-iphone-11",
+  "Tampa traseira com lente|iPhone 14": "tampa-com-lente-iphone-14",
+  "Tampa traseira com lente|iPhone 15": "tampa-com-lente-iphone-15",
+  "Tampa traseira com lente|iPhone 16": "tampa-com-lente-iphone-16",
+  "Tampa traseira com lente|iPhone 16 Pro": "tampa-com-lente-iphone-16-pro",
+  "Tampa traseira sem lente|iPhone 11": "tampa-sem-lente-iphone-11",
+  "Carcaça|iPhone 11": "carcaca-iphone-11",
+  "Carcaça|iPhone 11 Pro": "carcaca-iphone-11-pro",
+  "Carcaça|iPhone 13": "carcaca-iphone-13",
+  "Carcaça|iPhone 14 Pro": "carcaca-iphone-14-pro",
+};
+const skuCor = (c: string) => normalize(c).replace(/[^a-z0-9]/g, "").toUpperCase();
+
+export async function carcacasTampasIphone(db: PrismaClient) {
+  await db.color.createMany({ data: CARC_CORES_NOVAS.map(([name, hex, family], i) => ({ name, hex, family, sortOrder: 200 + i })), skipDuplicates: true });
+  const pai = await db.category.findUnique({ where: { slug: "carcacas-e-tampas-traseiras" } });
+  let criados = 0, variacoes = 0;
+  for (const [tipo, catSlug, catNome, pref, pslug] of CARC_TIPOS) {
+    const cat = await db.category.upsert({
+      where: { slug: catSlug },
+      update: {},
+      create: { slug: catSlug, name: catNome, department: "PECAS", parentId: pai?.id ?? null, sortOrder: CARC_TIPOS.findIndex((t) => t[1] === catSlug) },
+    });
+    for (const [modelo, cod, geracao, cores] of CARC_MODELOS) {
+      const slug = `${pslug}-${normalize(modelo).replace(/\s+/g, "-")}`;
+      if (await db.product.findUnique({ where: { slug } })) continue;
+      const skus = cores.map((c) => `${pref}-${cod}-${skuCor(c)}`);
+      if (await db.variant.count({ where: { sku: { in: skus } } })) { console.log("SKU já existe, pulei:", slug); continue; }
+      const name = `${tipo} ${modelo}`;
+      const foto = CARC_FOTOS[`${tipo}|${modelo}`];
+      await db.$transaction(async (tx) => {
+        const p = await tx.product.create({
+          data: {
+            name,
+            slug,
+            brand: "Apple",
+            department: "PECAS",
+            categoryId: cat.id,
+            description: `${tipo} para ${modelo} (linha ${geracao}). Escolha a cor abaixo. Preço e disponibilidade sob consulta no WhatsApp de peças.${foto ? " Foto ilustrativa: mostra a peça, mas pode não ser da cor escolhida." : ""}`,
+            status: CARC_STATUS,
+            isNew: true,
+            showcase: false,
+            searchText: normalize([name, `iphone ${geracao} linha ${geracao} ${tipo} carcaca tampa traseira vidro traseiro lente camera`, catNome, ...cores, ...skus].join(" ")),
+            images: foto ? { create: [{ url: `/produtos/${foto}.webp`, alt: `${name}, foto ilustrativa`, sortOrder: 0, isMain: true }] } : undefined,
+          },
+        });
+        for (let i = 0; i < cores.length; i++) {
+          await tx.variant.create({ data: { productId: p.id, sku: skus[i], model: modelo, color: cores[i], wholesalePrice: "0", stock: 0, minQty: 1 } });
+        }
+      });
+      criados++; variacoes += cores.length;
+    }
+  }
+  if (criados) console.log(`Carcaças e tampas: ${criados} produtos, ${variacoes} variações`);
+}
