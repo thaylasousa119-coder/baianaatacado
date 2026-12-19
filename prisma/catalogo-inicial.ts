@@ -1057,3 +1057,33 @@ export async function caseCouroEllef(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, skus.length, "modelos");
 }
+
+/** Cabo Hrebos 240W USB-C para USB-C, 20 Gbps (Thay, 19/12): custo R$ 25, atacado R$ 50, 5 un. */
+export async function caboHrebos240w(db: PrismaClient) {
+  const slug = "cabo-hrebos-240w-usb-c";
+  const sku = "HRB-240W-CC";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cabos" } });
+  const name = "Cabo Hrebos 240W USB-C para USB-C";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "Hrebos",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Cabo USB-C para USB-C da Hrebos, trançado, com pontas de metal. Carrega com até 240W e transfere dados em alta velocidade (20 Gbps).",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "hrebos cabo usb-c tipo c type-c 240w 20gbps dados alta velocidade trancado notebook macbook", cat?.name, sku].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/cabo-hrebos-240w-c-c.webp", alt: "Cabo Hrebos 240W USB-C para USB-C, 20 Gbps", sortOrder: 0, isMain: true }] },
+      },
+    });
+    const v = await tx.variant.create({ data: { productId: p.id, sku, model: "USB-C para USB-C", costPrice: "25.00", wholesalePrice: "50.00", stock: 5, minQty: 1 } });
+    await tx.stockMovement.create({ data: { variantId: v.id, delta: 5, reason: "INITIAL" } });
+  });
+  console.log("Produto cadastrado:", name);
+}
