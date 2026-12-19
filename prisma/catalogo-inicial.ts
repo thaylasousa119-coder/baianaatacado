@@ -131,7 +131,7 @@ export async function peliculas3d(db: PrismaClient) {
     await db.$transaction(async (tx) => {
       if (!ja._count.images) await tx.productImage.create({ data: { productId: ja.id, url: "/produtos/pelicula-3d.webp", alt: "Películas 3D empilhadas (foto ilustrativa)", sortOrder: 0, isMain: true } });
       for (const [model, sku, cost] of faltam) {
-        const v = await tx.variant.create({ data: { productId: ja.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock: 10, minQty: 4 } });
+        const v = await tx.variant.create({ data: { productId: ja.id, sku, model, costPrice: cost, wholesalePrice: "4.70", stock: 10, minQty: 4 } });
         await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
       }
       const p = await tx.product.findUniqueOrThrow({ where: { id: ja.id }, include: { variants: true, category: true } });
@@ -169,7 +169,7 @@ export async function peliculas3d(db: PrismaClient) {
       },
     });
     for (const [model, sku, cost] of PELICULAS) {
-      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock: 10, minQty: 4 } });
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "4.70", stock: 10, minQty: 4 } });
       await tx.stockMovement.create({ data: { variantId: v.id, delta: 10, reason: "INITIAL" } });
     }
   });
@@ -260,7 +260,7 @@ export async function peliculas3dSamsung(db: PrismaClient) {
       },
     });
     for (const [model, sku, cost, stock] of SAMSUNG_3D) {
-      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock, minQty: Math.max(1, Math.min(4, stock)) } });
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "4.70", stock, minQty: Math.max(1, Math.min(4, stock)) } });
       if (stock) await tx.stockMovement.create({ data: { variantId: v.id, delta: stock, reason: "INITIAL" } });
     }
     // Modelos Samsung que estavam na película 3D geral (lista de 11/12).
@@ -456,7 +456,7 @@ async function pelicula3dMarca(db: PrismaClient, brand: string, rows: [string, s
       },
     });
     for (const [model, sku, cost, stock] of rows) {
-      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "5.00", stock, minQty: Math.max(1, Math.min(4, stock)) } });
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: cost, wholesalePrice: "4.70", stock, minQty: Math.max(1, Math.min(4, stock)) } });
       if (stock) await tx.stockMovement.create({ data: { variantId: v.id, delta: stock, reason: "INITIAL" } });
     }
     const antigos = await tx.variant.findMany({ where: { sku: { in: Object.keys(antigosMap) } }, select: { id: true, sku: true, productId: true } });
