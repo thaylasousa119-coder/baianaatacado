@@ -6,7 +6,7 @@
 import { PrismaClient, type Department } from "@prisma/client";
 import { normalize } from "../src/lib/text";
 import { bibliotecaCores } from "./cores";
-import { cabosKaidi, capasVeludo, fotosCapasVeludo, carregadorHmaston, caseSiliconeIphone, capaMagneticaS26, caseCouroEllef, caboHrebos240w, catalogoInicial, peliculas3d, peliculas3dOutrasMarcas, peliculas3dSamsung, peliculasCeramica } from "./catalogo-inicial";
+import { cabosKaidi, capasVeludo, fotosCapasVeludo, carregadorHmaston, caseSiliconeIphone, capaMagneticaS26, caseCouroEllef, caboHrebos240w, caseIpClear, catalogoInicial, peliculas3d, peliculas3dOutrasMarcas, peliculas3dSamsung, peliculasCeramica } from "./catalogo-inicial";
 
 const db = new PrismaClient();
 const slug = (s: string) => normalize(s).replace(/\s+/g, "-");
@@ -79,6 +79,7 @@ async function main() {
   await capaMagneticaS26(db);
   await caseCouroEllef(db);
   await caboHrebos240w(db);
+  await caseIpClear(db);
 
   if (process.env.SEED_DEMO === "1") {
     if (process.env.NODE_ENV === "production") throw new Error("Demonstração não pode ser criada em produção.");

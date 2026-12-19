@@ -1087,3 +1087,36 @@ export async function caboHrebos240w(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name);
 }
+
+/** Case IP Clear magnética, anti-amarelamento (Thay, 19/12): custo R$ 15, atacado R$ 32, 5 un. por modelo. */
+const IPCLEAR: [string, string][] = [["iPhone 16 Pro", "IPC-16PRO"], ["iPhone 16 Pro Max", "IPC-16PM"], ["iPhone 17 Pro Max", "IPC-17PM"]];
+
+export async function caseIpClear(db: PrismaClient) {
+  const slug = "case-ip-clear-magnetica";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku: { in: IPCLEAR.map((c) => c[1]) } } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "cases-iphone" } });
+  const name = "Case IP Clear Magnética iPhone";
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: "IP Clear",
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Case transparente com ímãs (anel magnético), proteção nas bordas e na câmera. Segundo o fabricante, é anti-amarelamento (não amarela com o tempo).",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "ip clear case capa capinha transparente magnetica magsafe ima anti amarelamento nao amarela iphone", cat?.name, ...IPCLEAR.flat()].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/case-ip-clear.webp", alt: "Case IP Clear transparente com anel magnético e a caixa", sortOrder: 0, isMain: true }] },
+      },
+    });
+    for (const [model, sku] of IPCLEAR) {
+      const v = await tx.variant.create({ data: { productId: p.id, sku, model, costPrice: "15.00", wholesalePrice: "32.00", stock: 5, minQty: 1 } });
+      await tx.stockMovement.create({ data: { variantId: v.id, delta: 5, reason: "INITIAL" } });
+    }
+  });
+  console.log("Produto cadastrado:", name, IPCLEAR.length, "modelos");
+}
