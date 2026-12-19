@@ -1182,3 +1182,34 @@ export async function kitCarregadorHmaston(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name, HMA_KIT.length, "versões");
 }
+
+/** Fone com fio de saquinho, entrada P2 (Thay, 19/12): custo R$ 3,50, oferta R$ 7, 19 un. A foto é do α'GOLD FN-A74. */
+const FONE_MARCA = "H'Maston";
+export async function foneP2Saquinho(db: PrismaClient) {
+  const slug = "fone-com-fio-p2-saquinho";
+  const sku = "FONE-P2-SAQ";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fones-de-ouvido" } });
+  const name = `Fone com Fio ${FONE_MARCA} P2`;
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: FONE_MARCA,
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Fone de ouvido com fio e microfone, entrada P2 (3,5 mm), na embalagem de saquinho. A foto é ilustrativa: a embalagem pode ser diferente.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "fone ouvido com fio p2 3,5mm microfone saquinho hmaston h maston gold agold fn-a74 android", cat?.name, sku].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/fone-p2-saquinho.webp", alt: "Fone com fio P2 na embalagem de saquinho (foto ilustrativa)", sortOrder: 0, isMain: true }] },
+      },
+    });
+    const v = await tx.variant.create({ data: { productId: p.id, sku, model: "Entrada P2", costPrice: "3.50", wholesalePrice: "7.00", stock: 19, minQty: 1 } });
+    await tx.stockMovement.create({ data: { variantId: v.id, delta: 19, reason: "INITIAL" } });
+  });
+  console.log("Produto cadastrado:", name);
+}
