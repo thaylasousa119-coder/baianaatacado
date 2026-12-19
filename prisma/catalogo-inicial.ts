@@ -1213,3 +1213,34 @@ export async function foneP2Saquinho(db: PrismaClient) {
   });
   console.log("Produto cadastrado:", name);
 }
+
+/** Carregador universal para notebook (Thay, 19/12): 120W, 8 pontas + saída USB, custo R$ 40, atacado R$ 75, 2 un. Marca da foto: Uget. */
+const NOTE_MARCA = "Uget";
+export async function carregadorUniversalNotebook(db: PrismaClient) {
+  const slug = "carregador-universal-notebook";
+  const sku = "NOTE-UNIV-8P";
+  if (await db.product.findUnique({ where: { slug } })) return;
+  if (await db.variant.count({ where: { sku } })) return;
+  const cat = await db.category.findUnique({ where: { slug: "fontes-e-carregadores" } });
+  const name = `Carregador Universal para Notebook ${NOTE_MARCA} 120W`;
+  await db.$transaction(async (tx) => {
+    const p = await tx.product.create({
+      data: {
+        name,
+        slug,
+        brand: NOTE_MARCA,
+        department: "ACESSORIOS",
+        categoryId: cat?.id ?? null,
+        description: "Fonte universal para notebook de 120W, com 8 pontas diferentes e uma saída USB para carregar o celular ao mesmo tempo.",
+        status: "ACTIVE",
+        isNew: true,
+        showcase: true,
+        searchText: normalize([name, "carregador fonte universal notebook laptop 8 pontas plugs usb uget 120w", cat?.name, sku].filter(Boolean).join(" ")),
+        images: { create: [{ url: "/produtos/carregador-universal-notebook.webp", alt: "Carregador universal para notebook com 8 pontas e saída USB", sortOrder: 0, isMain: true }] },
+      },
+    });
+    const v = await tx.variant.create({ data: { productId: p.id, sku, model: "120W, 8 pontas + USB", costPrice: "40.00", wholesalePrice: "75.00", stock: 2, minQty: 1 } });
+    await tx.stockMovement.create({ data: { variantId: v.id, delta: 2, reason: "INITIAL" } });
+  });
+  console.log("Produto cadastrado:", name);
+}
